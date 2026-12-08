@@ -157,3 +157,12 @@ test('preflight falho: exit 1 com a mensagem, sem spawn', async () => {
   assert.deepEqual(r.spawns, []);
   assert.match(r.out, /Node 22/);
 });
+
+test('--migrar-v7 delega à migração: projeto já v7 é recusado com exit 1, sem spawn', async () => {
+  const d = await tmp();
+  await fazerV7(d);
+  const r = await rodarInstalar(['--migrar-v7'], d);
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.spawns, []);
+  assert.match(r.out, /já é v7/);
+});

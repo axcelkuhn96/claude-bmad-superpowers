@@ -7,6 +7,7 @@ import { stdin as input, stdout as output } from 'node:process';
 import process from 'node:process';
 import { registrarProjetoBmad, temBmadAqui, detectarBmad, argvBmadV6, argvBmadV7, preflightV7 } from './bmad.js';
 import { configurarBmadV7 } from './bmad-v7.js';
+import { migrarBmadV7 } from './migrar-bmad-v7.js';
 
 function rodarHerdandoTerminal(comando, args, opts = {}) {
   return new Promise((resolve, reject) => {
@@ -35,7 +36,7 @@ async function listarSkillsBmad(dir) {
 }
 
 // flags do próprio CBS (não vão pro instalador)
-const NOSSOS_FLAGS = new Set(['--force', '-f', '--update', '-u', '-y', '--sim', '--v6']);
+const NOSSOS_FLAGS = new Set(['--force', '-f', '--update', '-u', '-y', '--sim', '--v6', '--migrar-v7']);
 // flags que o instalador do BMAD 7 removeu (passá-las daria exit 2 sem instalar)
 const FLAGS_REMOVIDAS_V7 = new Set([
   '--custom-source', '--set', '--list-options', '--user-name', '--communication-language',
@@ -105,6 +106,11 @@ export async function instalarBmad(args = [], deps = {}) {
     tty = process.stdin.isTTY,
   } = deps;
   const dir = cwd;
+  if (args.includes('--migrar-v7')) {
+    const ok = await migrarBmadV7(dir, { rodar, preflight, configurar });
+    if (!ok) process.exitCode = 1;
+    return;
+  }
   console.log(`📦 claude-bmad-superpowers — instalando BMAD em:\n   ${dir}\n`);
 
   const existente = await temBmadAqui(dir);

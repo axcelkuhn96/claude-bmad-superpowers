@@ -22,6 +22,7 @@ export const ARQ_SETTINGS = path.join(RAIZ_CLAUDE, 'settings.json');
 export const DIR_OVERRIDES = path.join(RAIZ_CLAUDE, 'cbs-overrides');
 export const ARQ_VERSAO_INSTALADA = path.join(DIR_OVERRIDES, '.versao-instalada');
 export const ARQ_PROJETOS_BMAD = path.join(DIR_OVERRIDES, '.projetos-bmad');
+export const DIR_BACKUPS_BMAD = path.join(DIR_OVERRIDES, 'backups', 'bmad-v6');
 
 export const MARCADOR = 'claude-bmad-superpowers:base';
 
