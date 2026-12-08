@@ -41,6 +41,8 @@ Flags do instalar:
 
 Flags do instalar-bmad:
   --update, -u          Atualiza a instalação existente (bmad-method install --action update)
+  --migrar-v7           Migra um projeto BMAD v6 pra v7 (opt-in; pede confirmação)
+  --v6                  Instala/mantém a major 6.12.4 em vez da 7
   --force, -f           Reinstala do zero: bmad-method uninstall + remove .claude/skills/bmad-* (pede confirmação)
   -y, --sim             Confirma o --force sem perguntar
 

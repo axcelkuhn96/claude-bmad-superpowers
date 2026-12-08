@@ -225,7 +225,7 @@ Convenção: se você criar um arquivo aqui com o mesmo caminho relativo de um a
       console.log(`✓ BMAD já instalado em ${cwd} (${jaTem}).`);
       console.log('  Pra atualizar: npx claude-bmad-superpowers atualizar --auto-bmad\n');
     } else {
-      console.log('BMAD é per-project (escreve em _bmad/, _bmad-output/ e .claude/skills/bmad-*)');
+      console.log('BMAD é per-project (escreve em _bmad/, _bmad-output/ e nas skills bmad-* do projeto; v7 por padrão, --v6 pra manter a 6.12)');
       console.log('O instalador é interativo — responda as perguntas conforme aparecerem.\n');
       try {
         await instalarBmad([]);
