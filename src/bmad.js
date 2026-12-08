@@ -1,7 +1,7 @@
 // Detecção, registro e atualização de projetos com BMAD
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFile } from 'node:child_process';
 import { ARQ_PROJETOS_BMAD, existe, garantirDir } from './caminhos.js';
 
 // BMAD 6.x instala em _bmad/ (+ _bmad-output/ e .claude/skills/bmad-*); BMAD 7 só em skills (+ _bmad/ após `bmad setup`)
@@ -27,6 +27,46 @@ export function argvBmadV6(acao, dir, actionFlag = acao) {
     '--document-output-language', IDIOMA_BMAD,
     '--yes',
   ];
+}
+
+// BMAD 7: pacote do instalador e conteúdo (tag no GitHub) fixados — sem ref o skills CLI baixa o `main`
+export const BMAD_V7_PKG = 'bmad-method@7.2.1';
+export const BMAD_V7_REF = 'v7.2.1';
+
+// argv do npx pro instalador v7 (só flags que o 7.x aceita; idioma/uninstall não existem mais)
+export function argvBmadV7(dir) {
+  return [
+    '--yes', BMAD_V7_PKG, 'install',
+    '-d', dir,
+    '-m', `core-tools#${BMAD_V7_REF},method#${BMAD_V7_REF}`,
+    '-t', 'claude-code',
+    '-y', '--no-telemetry',
+  ];
+}
+
+// argv do `uv` pro setup.py da skill `bmad` (setup headless, sem agente); respostas = arquivo TOML opcional
+export function argvSetupV7(info, dir, respostas) {
+  const a = ['run', '--no-cache', path.join(info.skillBmad, 'scripts', 'setup.py'),
+    '--project-root', dir, '--skill', info.skillBmad, '--root', info.rootSkills];
+  if (respostas) a.push('--module-answers', respostas);
+  return a;
+}
+
+function versaoUv() {
+  return new Promise((resolve) => {
+    execFile('uv', ['--version'], (err, out) => resolve(err ? null : String(out).trim().split(/\s+/).pop() || null));
+  });
+}
+
+// BMAD 7 exige Node >= 22 (só pra rodar o instalador) e `uv` (as skills rodam via `uv run`)
+export async function preflightV7({ node = process.versions.node, uv = versaoUv } = {}) {
+  if (Number(String(node).split('.')[0]) < 22) {
+    return { erro: `BMAD 7 exige Node 22 ou superior (aqui: ${node}). Atualize o Node ou use o BMAD 6 (--v6).` };
+  }
+  if (!(await uv())) {
+    return { erro: 'BMAD 7 exige o `uv` (não encontrado). Instale: curl -LsSf https://astral.sh/uv/install.sh | sh' };
+  }
+  return { erro: null };
 }
 
 export const ARQ_MANIFEST_BMAD = path.join('_bmad', '_config', 'manifest.yaml');
