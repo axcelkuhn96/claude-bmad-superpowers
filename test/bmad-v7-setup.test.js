@@ -44,11 +44,15 @@ test('configurarBmadV7: lista perguntas, roda setup com respostas, grava rules',
   const chamadas = [];
   let respostasArq = null;
   let conteudoRespostas = null;
+  let modo = null;
+  let modoDir = null;
   const rodar = async (cmd, args) => {
     chamadas.push([cmd, ...args]);
     if (args.includes('--module-answers')) {
       respostasArq = args[args.indexOf('--module-answers') + 1];
       conteudoRespostas = await fs.readFile(respostasArq, 'utf8');
+      modo = (await fs.stat(respostasArq)).mode & 0o777;
+      modoDir = (await fs.stat(path.dirname(respostasArq))).mode & 0o777;
     }
     return args.includes('--list-config-questions')
       ? '[{"module":"method","key":"repo_topology","default":"monorepo"}]'
@@ -63,6 +67,11 @@ test('configurarBmadV7: lista perguntas, roda setup com respostas, grava rules',
   assert.ok(!chamadas[1].includes('--list-config-questions'));
   assert.match(conteudoRespostas, /"repo_topology" = "monorepo"/);
   await assert.rejects(fs.access(respostasArq), 'arquivo de respostas apagado');
+  await assert.rejects(fs.access(path.dirname(respostasArq)), 'dir privado apagado');
+  if (process.platform !== 'win32') {
+    assert.equal(modo, 0o600);
+    assert.equal(modoDir, 0o700);
+  }
   const rules = await fs.readFile(path.join(d, '_bmad/custom/rules.toml'), 'utf8');
   assert.match(rules, /cbs-idioma-ptbr-agentes/);
   assert.match(logs.join('\n'), /repo_topology/);

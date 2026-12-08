@@ -74,12 +74,15 @@ export async function configurarBmadV7(dir, { rodar = rodarCapturando, log = con
 
   const perguntas = parseJson(await exec([...argvSetupV7(info, dir), '--list-config-questions']), '--list-config-questions');
   const respostas = respostasPadrao(perguntas);
-  let arqRespostas = null;
+  let dirRespostas = null;
   let saida;
   try {
+    let arqRespostas = null;
     if (respostas) {
-      arqRespostas = path.join(os.tmpdir(), `cbs-bmad-respostas-${process.pid}-${Date.now()}.toml`);
-      await fs.writeFile(arqRespostas, respostas, 'utf8');
+      // dir privado (mkdtemp, 0700) + arquivo 0600 criado só se não existir: sem symlink/TOCTOU em /tmp
+      dirRespostas = await fs.mkdtemp(path.join(os.tmpdir(), 'cbs-bmad-'));
+      arqRespostas = path.join(dirRespostas, 'respostas.toml');
+      await fs.writeFile(arqRespostas, respostas, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
     }
     try {
       saida = await exec(argvSetupV7(info, dir, arqRespostas));
@@ -87,7 +90,7 @@ export async function configurarBmadV7(dir, { rodar = rodarCapturando, log = con
       throw new Error(`setup do BMAD 7 falhou: ${e.message}`);
     }
   } finally {
-    if (arqRespostas) await fs.rm(arqRespostas, { force: true });
+    if (dirRespostas) await fs.rm(dirRespostas, { recursive: true, force: true });
   }
   const resultado = parseJson(saida, 'setup');
   if (resultado && (resultado.error || resultado.status === 'error')) {
