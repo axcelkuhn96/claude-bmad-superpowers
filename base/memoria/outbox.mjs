@@ -33,6 +33,13 @@ const quotedV2Source = (text, metadata, sourceSha256) => {
     createHash('sha256').update(source).digest('hex') === sourceSha256;
 };
 
+// Sonda de saúde do outbox (cbs memoria status/check e status do MCP): null = íntegro ou ausente
+export async function probeOutbox(stateDir) {
+  if (!await fs.stat(path.join(stateDir, 'outbox')).then(() => true, () => false)) return null;
+  try { await createOutbox(stateDir).cursor('claude', 'cbs-status-probe'); return null; }
+  catch (error) { return error?.message ?? String(error); }
+}
+
 export function createOutbox(stateDir, options = {}) {
   if (typeof stateDir !== 'string' || !path.isAbsolute(stateDir)) throw new Error('invalid_state_dir');
   const maxBytes = options.maxBytes ?? DEFAULT_MAX;
@@ -260,6 +267,7 @@ export function createOutbox(stateDir, options = {}) {
       await syncDir(root);
       if (!await sameKernelInode()) throw new Error('outbox_lock_identity_changed');
       let legacy;
+      let staleMarker = false;
       try { legacy = await fs.lstat(lock); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       if (legacy) {
@@ -274,9 +282,27 @@ export function createOutbox(stateDir, options = {}) {
           if (opened.dev !== legacy.dev || opened.ino !== legacy.ino ||
               current.dev !== legacy.dev || current.ino !== legacy.ino) throw new Error('outbox_legacy_lock');
           const content = await marker.readFile('utf8');
-          if (content !== legacyMarker) throw new Error(content.startsWith('cbs-kernel-lock-v1 ')
-            ? 'outbox_lock_identity_changed' : 'outbox_legacy_lock');
+          if (content !== legacyMarker) {
+            if (!/^cbs-kernel-lock-v1 \d+:\d+\n$/.test(content)) throw new Error(content.startsWith('cbs-kernel-lock-v1 ')
+              ? 'outbox_lock_identity_changed' : 'outbox_legacy_lock');
+            staleMarker = true;
+          }
         } finally { await marker.close(); }
+        if (staleMarker) {
+          const temporary = path.join(root, `.${randomUUID()}.tmp`);
+          let markerHandle;
+          try {
+            markerHandle = await fs.open(temporary, 'wx', 0o600);
+            await markerHandle.writeFile(legacyMarker);
+            await markerHandle.sync();
+            await markerHandle.close(); markerHandle = null;
+            await fs.rename(temporary, lock);
+            await syncDir(root);
+          } finally {
+            await markerHandle?.close();
+            await fs.rm(temporary, { force: true });
+          }
+        }
       } else {
         const temporary = path.join(root, `.${randomUUID()}.tmp`);
         let markerHandle;

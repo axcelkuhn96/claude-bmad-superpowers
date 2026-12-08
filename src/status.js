@@ -6,8 +6,8 @@ import {
   lerVersaoPacote, lerVersaoInstalada, existe, RAIZ_CLAUDE,
 } from './caminhos.js';
 import { lerSettings, listarHooksCbs } from './hooks-settings.js';
-import { temBinarioClaude, plugInstalado, versoesPlugin } from './superpowers.js';
-import { temBmadAqui, versaoBmadEm, listarProjetosBmad } from './bmad.js';
+import { temBinarioClaude, plugInstalado, versoesPlugin, chavesHabilitadas, compararVersao, SUPERPOWERS_CANONICO, SUPERPOWERS_PISO } from './superpowers.js';
+import { temBmadAqui, versaoBmadEm, listarProjetosBmad, detectarBmad } from './bmad.js';
 
 // skills de domínio que o roteador de personas (executor) sabe usar se estiverem presentes
 const SKILLS_DOMINIO = [
@@ -140,8 +140,17 @@ export async function status(_args = []) {
   if (sp.length === 0) {
     console.log(`Plugin Superpowers: ${(await plugInstalado('superpowers')) ? '✓ instalado (versão não lida)' : '✗ não detectado'}`);
   } else {
-    const usuario = sp.find((e) => e.scope === 'user') || sp[0];
+    const habilitadas = await chavesHabilitadas('superpowers');
+    const usuario = sp.find((e) => e.scope === 'user' && habilitadas.includes(e.chave))
+      || sp.find((e) => habilitadas.includes(e.chave))
+      || sp.find((e) => e.scope === 'user') || sp[0];
     console.log(`Plugin Superpowers: ✓ ${usuario.version} (${usuario.chave}, escopo ${usuario.scope})`);
+    console.log(`  chave habilitada: ${habilitadas.length ? habilitadas.join(', ') : 'nenhuma em enabledPlugins'} (canônica: ${SUPERPOWERS_CANONICO})`);
+    if (compararVersao(usuario.version, SUPERPOWERS_PISO) < 0) console.log(`  ⚠  ${usuario.version} < ${SUPERPOWERS_PISO} (mínimo): ${usuario.chave === SUPERPOWERS_CANONICO ? `atualize dentro do Claude Code com /plugin update ${SUPERPOWERS_CANONICO}` : `instale a chave canônica com /plugin install ${SUPERPOWERS_CANONICO} e desabilite ${usuario.chave}`}`);
+    if (habilitadas.length > 1) console.log(`  ⚠  mais de uma chave superpowers@* habilitada (${habilitadas.join(', ')}): skills duplicadas — desabilite uma`);
+    for (const e of sp.filter((x) => x.scope !== 'user' && compararVersao(x.version, SUPERPOWERS_PISO) < 0)) {
+      console.log(`  ⚠  entrada de projeto ${e.version} < ${SUPERPOWERS_PISO} (${e.chave}${e.projectPath ? ' em ' + e.projectPath : ''})`);
+    }
     const outras = sp.filter((e) => e !== usuario && e.version !== usuario.version);
     for (const o of outras) console.log(`  também: ${o.version} (${o.chave}, escopo ${o.scope}${o.projectPath ? ' em ' + o.projectPath : ''})`);
   }
@@ -157,7 +166,7 @@ export async function status(_args = []) {
   }
   console.log();
 
-  // BMAD: diretório atual + projetos registrados (versão lida de _bmad/_config/manifest.yaml)
+  // BMAD: diretório atual + projetos registrados (6: manifest.yaml; 7: bmod.toml + setup feito?)
   const cwd = process.cwd();
   const bmadAqui = await temBmadAqui(cwd);
   if (bmadAqui) {
@@ -170,9 +179,17 @@ export async function status(_args = []) {
   console.log(`Projetos BMAD registrados (${projetos.length}):`);
   for (const p of projetos) {
     if (!(await existe(p))) { console.log(`  ✗ ${p}  (diretório não existe mais)`); continue; }
-    if (!(await temBmadAqui(p))) { console.log(`  ✗ ${p}  (_bmad/ não encontrado)`); continue; }
-    const v = await versaoBmadEm(p);
-    console.log(`  ✓ ${p}  BMAD ${v || '(versão não lida)'}`);
+    if (!(await temBmadAqui(p))) { console.log(`  ✗ ${p}  (BMAD não encontrado)`); continue; }
+    const info = await detectarBmad(p);
+    const v = info?.versao;
+    if (info?.major === 7) {
+      const sufixo = info.setupFeito ? 'setup ok' : 'setup pendente: cbs instalar-bmad --update';
+      console.log(`  ✓ ${p}  BMAD ${v || '7 (versão não lida)'} (${sufixo})${info.legadoV6 ? ' [resto do v6: peça ao BMad Agent \'bmad setup\']' : ''}`);
+    } else if (info?.major === 6) {
+      console.log(`  ✓ ${p}  BMAD ${v || '(versão não lida)'} (v6 — migração: cbs instalar-bmad --migrar-v7)`);
+    } else {
+      console.log(`  ✓ ${p}  BMAD (versão não lida)`);
+    }
   }
   console.log();
 }

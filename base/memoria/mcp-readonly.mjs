@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -18,6 +19,7 @@ import { requestBroker } from './broker.mjs';
 import { runtimePython, verifyRuntimeArtifacts } from './runtime.mjs';
 import { createBrokerWorker } from './broker-worker.mjs';
 import { serveMcp } from './mcp.mjs';
+import { probeOutbox } from './outbox.mjs';
 import { containsSecret } from './candidates.mjs';
 import { createExplicitMcpRequest, createExplicitMcpDeleteRequest,
   ackExplicitMcpRequest } from './mcp-request-proof.mjs';
@@ -250,6 +252,9 @@ export function createReadonlyMcp({ cwd = process.cwd(), cli, stateRoot,
     try { ready = await check(); } catch { return blocked('project_unavailable'); }
     if (ready.kind !== 'ready') return ready;
     if (name === 'status') {
+      const outboxError = await probeOutbox(ready.resolution.stateDir);
+      if (outboxError) return { kind: 'unavailable', reason: 'outbox_failed', outbox: 'failed', outboxError };
+      const outbox = await fs.stat(path.join(ready.resolution.stateDir, 'outbox')).then(() => ({ outbox: 'ok' }), () => ({}));
       let automaticWriteConfigured = false;
       try {
         const consent = await autoPublish(ready.resolution);
@@ -257,10 +262,10 @@ export function createReadonlyMcp({ cwd = process.cwd(), cli, stateRoot,
         const manualWriteConfigured = automaticWriteConfigured;
         return { kind: 'ready', provider: 'mem0',
           mode: manualWriteConfigured ? 'readwrite_configured' : 'readonly', projectId: ready.projectId,
-          automaticWriteConfigured, manualWriteConfigured };
+          automaticWriteConfigured, manualWriteConfigured, ...outbox };
       } catch { /* A local policy read must not make read-only search unavailable. */ }
       return { kind: 'ready', provider: 'mem0', mode: 'readonly', projectId: ready.projectId,
-        automaticWriteConfigured, manualWriteConfigured: false };
+        automaticWriteConfigured, manualWriteConfigured: false, ...outbox };
     }
     if (name === 'update' || name === 'delete') {
       const memoryId = args.memory_id.toLowerCase();

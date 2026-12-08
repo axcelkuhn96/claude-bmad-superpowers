@@ -8,6 +8,7 @@ import {
   ARQ_SETTINGS, MARCADOR, existe,
 } from './caminhos.js';
 import { lerSettings, retirarHooks, listarHooksCbs } from './hooks-settings.js';
+import { SUPERPOWERS_CANONICO } from './superpowers.js';
 
 async function arquivoTemMarcador(p) {
   try {
@@ -113,7 +114,10 @@ export async function remover(args = []) {
 
   console.log(`✓ ${alvos.length} arquivo(s) removido(s).`);
   console.log('\nPra remover o plugin Superpowers (dentro do Claude Code):');
-  console.log('    /plugin uninstall superpowers@superpowers-marketplace\n');
-  console.log('Pra remover BMAD de um projeto (apaga _bmad/ e .claude/skills/bmad-*, preserva _bmad-output/):');
-  console.log('    npx bmad-method uninstall --directory <projeto> -y\n');
+  console.log(`    /plugin uninstall ${SUPERPOWERS_CANONICO}\n`);
+  console.log('Pra remover BMAD de um projeto (preserva _bmad-output/), conforme a major instalada:');
+  console.log('  BMAD v6 (apaga _bmad/ e .claude/skills/bmad-*):');
+  console.log('    npx bmad-method@6.12.4 uninstall --directory <projeto> -y');
+  console.log('  BMAD v7 (skills "BMad Agent" e bmad-* instaladas via skills CLI; apague também _bmad/ se existir):');
+  console.log('    npx skills remove <skill> (liste com npx skills list)\n');
 }

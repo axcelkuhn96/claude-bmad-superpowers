@@ -9,7 +9,7 @@ Ordem na Fase 7: o SDD parou **antes** do Finish dele (workspace e ledger intact
 
 Data: <AAAA-MM-DD> · Branch: `<nome>` · Modo: auto | normal · Runtime: claude | codex
 Papéis: implementer_backend=<x>, implementer_frontend=<y>, reviewer=<z>, final_reviewer=<w>, tester=<v> (agente nomeado ou modelo; `agente ausente: <nome>` quando caiu no modelo)
-Plano: `docs/superpowers/plans/<arquivo>` · Stories: `<caminhos>` · BMAD: skill | template | simulado
+Plano: `docs/superpowers/plans/<arquivo>` · Stories: `<caminhos>` · BMAD: skill | template | simulado | v6-legado
 
 ## Resumo
 [1–2 frases sobre o que foi entregue]

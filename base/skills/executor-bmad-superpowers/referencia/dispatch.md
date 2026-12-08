@@ -20,11 +20,11 @@ O task reviewer recebe as Global Constraints por contrato do SDD, e o implemente
 ### Resumo vinculante (≤10 linhas)
 1. Menor superfície: reusar > stdlib > nativo do framework > dependência já instalada > 1 linha inline > só então build mínimo.
 2. Nunca cortar validação de input, tratamento de erro, segurança, acessibilidade ou teste.
-3. Ordem de leitura: persona dev → ponytail → linguagem (laravel | python | node) → área (frontend | database | integracao).
+3. Ordem de leitura: persona dev → ponytail → linguagem (laravel | python | node) → área (frontend | database | integracao). Domínio `database`: depois do rulebook `database.md`, leia a skill `~/.claude/skills/dba/SKILL.md` e o `references/adv-*.md` que o router dela indicar; se não existir na instalação, siga sem ela e anote `skill dba ausente`.
 4. Regra inegociável de área vence a de linguagem; ambas vencem o corte ponytail.
 5. TDD: `regra-de-negocio` = RED→GREEN com evidência no report; `operacional` / `ui` = validação E2E/browser aceita (Playwright no venv do projeto/usuário, ex.: `/tmp/pwval`; sem `agent-browser` quando o ambiente não abre janela confiável), saída/screenshots no report.
 6. Queries parametrizadas, input externo validado, segredo só por env, permissão por tenant; task backend roda `node ~/.claude/scripts/gate-seguranca.js` antes de DONE (exit 1 = não está DONE; "gate parcial" = avisar no report).
-7. Branch `<nome>`; sem worktree; um commit por task.
+7. Branch `<nome>`; sem worktree no sequencial (no paralelo, o worktree da trilha — `referencia/paralelo.md`); um commit por task.
 8. Subagent não dispara subagents; devolve só status, commits, 1 linha de teste, preocupações; o resto no report file.
 ```
 
@@ -56,8 +56,8 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 
 | Papel SDD | Papel `models.yml` | Conteúdo do prompt |
 |---|---|---|
-| implementer | `implementer_backend`; `implementer_frontend` se domínio `frontend`; `refactor` se task de refatoração; `architect` nos fix rounds 4–5 | 1 linha de contexto; caminho do brief ("leia primeiro — são seus requisitos"); interfaces de tasks anteriores; caminho do report; Global Constraints (§1). Domínio `frontend`: "antes de codar, leia o roteador `frontend.md` e invoque a skill que ele indicar". |
-| task reviewer | `reviewer` (read-only) | caminhos do brief, do report e do review-package; Global Constraints (§1) — a lente `seguranca` já está nelas quando aplicável |
+| implementer | `implementer_backend`; `implementer_frontend` se domínio `frontend`; `refactor` se task de refatoração; `architect` nos fix rounds 4–5 | 1 linha de contexto; caminho do brief ("leia primeiro — são seus requisitos"); interfaces de tasks anteriores; caminho do report; Global Constraints (§1). Domínio `frontend`: "antes de codar, leia o roteador `frontend.md` e invoque a skill que ele indicar". Trilha paralela: "todo recurso docker que você subir usa o projeto compose `<slug>-<trilha>` (`docker compose -p <slug>-<trilha> …`), pra a limpeza achá-lo". |
+| task reviewer | `reviewer` (read-only) | caminhos do brief, do report e do review-package; Global Constraints (§1) — a lente `seguranca` já está nelas quando aplicável; task com domínio `database`: também `~/.claude/skills/dba/SKILL.md` **por caminho** (ausente → siga sem ela e anote `skill dba ausente`) |
 | re-reviewer | `reviewer` (read-only) | findings abertos, brief, report, diff do fix |
 | reviewer final | `final_reviewer` (read-only) | review-package da branch; linhas `minor (deferred)` e `parked` do ledger; Global Constraints (§1) com a lente `cobertura-de-testes` (+ `seguranca` se alguma task foi backend) — **passadas por você** |
 | fix wave do review final | `refactor` | lista completa de findings, review-package, report path |

@@ -8,7 +8,7 @@ import {
   ARQ_SETTINGS, MARCADOR, lerVersaoPacote, lerVersaoInstalada, existe, garantirDir,
 } from './caminhos.js';
 import { tentarAtualizarSuperpowers } from './superpowers.js';
-import { listarProjetosBmad, atualizarBmadEmProjeto, limparProjetosInvalidos } from './bmad.js';
+import { listarProjetosBmad, atualizarBmadEmProjeto, limparProjetosInvalidos, detectarBmad } from './bmad.js';
 import { tentarSelfUpdate } from './auto-update.js';
 import { garantirModelsOverride, instalarHooks } from './instalar.js';
 import { prevalidarHooks } from './hooks-settings.js';
@@ -152,7 +152,12 @@ export async function atualizar(args = []) {
       console.log('Nenhum projeto BMAD registrado. Rode /instalar-bmad num projeto pra cadastrar.\n');
     } else {
       console.log(`Projetos BMAD registrados (${validos.length}):`);
-      for (const p of validos) console.log(`  - ${p}`);
+      for (const p of validos) {
+        const info = await detectarBmad(p);
+        const rotulo = info?.major ? ` (BMAD ${info.versao ?? info.major})` : '';
+        console.log(`  - ${p}${rotulo}`);
+      }
+      console.log('  (a atualização nunca troca de major: BMAD 6 segue em 6.12.4; migrar pro 7 é opt-in: cbs instalar-bmad --migrar-v7)');
 
       // --projetos a,b,c restringe a lista (usado pelo /atualizar depois de perguntar ao usuário)
       const filtro = lerFlagProjetos(args);

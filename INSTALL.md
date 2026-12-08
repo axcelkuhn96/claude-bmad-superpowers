@@ -2,10 +2,11 @@
 
 ## Pré-requisitos
 
-- **Node 18+**: `node --version`
+- **Node 18+** pro CBS e **Node 22+ pro BMAD 7**: `node --version`
 - **Claude Code instalado e logado**: `claude --version`
 - (Opcional) **Git**: necessário se for usar `npx bmad-method install` em projetos
-- Versões testadas: **Superpowers ≥ 6.3**, **BMAD-METHOD ≥ 6.12**
+- **`uv`** (Python 3.11+) — **obrigatório pro BMAD 7** (as skills dão HALT sem ele); opcional só no caminho legado v6 / só-template — `uv --version`
+- Versões testadas: **Superpowers ≥ 7.0.2** (`superpowers@claude-plugins-official`), **BMAD-METHOD 7.2.1** (6.12 legado)
 
 ## Instalação rápida
 
@@ -47,11 +48,11 @@ Deve listar:
 - Personas instaladas (base e overrides, incluindo `review/`), agentes `cbs-*` ativos em `~/.claude/agents/` e se `cbs-overrides/models.yml` existe
 - Versão do plugin Superpowers (lida de `installed_plugins.json`)
 - Skills de domínio detectadas (frontend-design, ui-ux-pro-max, taste-skill, dba)
-- BMAD no diretório atual e a versão do BMAD em cada projeto registrado (lida de `_bmad/_config/manifest.yaml`)
+- BMAD no diretório atual e a versão do BMAD em cada projeto registrado (lida de `.claude/skills/bmod-method/bmod.toml` no v7 ou `_bmad/_config/manifest.yaml` no v6)
 
 ## Por projeto que vai usar BMAD
 
-BMAD é per-project (escreve em `_bmad/`, `_bmad-output/` e `.claude/skills/bmad-*`) e é **requisito** do `/executar` — sem ele, o executor para e pede pra instalar:
+BMAD é per-project (escreve em `_bmad/`, `_bmad-output/`, `skills-lock.json` e `.claude/skills/bmad*`) e é **requisito** do `/executar` — sem ele, o executor para e pede pra instalar:
 
 ```bash
 cd meu-projeto
@@ -59,7 +60,7 @@ claude
 > /instalar-bmad
 ```
 
-A CLI roda `npx bmad-method install --directory <dir> --action install --tools claude-code --modules bmm,core --communication-language pt-BR --document-output-language pt-BR --yes` e registra o projeto em `~/.claude/cbs-overrides/.projetos-bmad`. Se BMAD já existir: `--update` atualiza (`--action update`); `--force` reinstala do zero (`bmad-method uninstall` + remoção de `.claude/skills/bmad-*`, com confirmação; `-y` confirma).
+A CLI confere Node 22 e `uv`, roda `npx bmad-method@7.2.1 install -m core-tools#v7.2.1,method#v7.2.1 -t claude-code -y --no-telemetry`, faz o `bmad setup` headless (idioma pt-BR em `_bmad/custom/rules.toml`) e registra o projeto em `~/.claude/cbs-overrides/.projetos-bmad`. Commite o `skills-lock.json`. Se BMAD já existir: `--update` atualiza dentro do major; `--migrar-v7` migra um projeto 6.12 (árvore git limpa, com aprovação); `--v6` instala o legado `bmad-method@6.12.4`; `--force` só vale no v6 (`bmad-method@6 uninstall`, com confirmação; `-y` confirma).
 
 ## Atualizar
 
@@ -80,8 +81,7 @@ O Claude Code precisa estar no PATH. A CLI tenta `which claude` (Unix) / `where 
 Dentro do Claude Code:
 
 ```text
-/plugin marketplace add obra/superpowers-marketplace
-/plugin install superpowers@superpowers-marketplace
+/plugin install superpowers@claude-plugins-official
 ```
 
 ### "Permission denied" no Linux/Mac

@@ -10,6 +10,7 @@ import { registerOwner, configureExtractor, localDevice, readOwner, readExtracto
   configureExtractionSchedule } from './policy.mjs';
 import { authorizeCurrentDestination } from './setup.mjs';
 import { indexTextProject } from './provision.mjs';
+import { probeOutbox } from './outbox.mjs';
 import { administrativeSession, assertWriter } from './authority.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -150,6 +151,7 @@ export async function main(args = []) {
       value(rest, '--profile'));
     const extractor = await readExtractor(resolution);
     const autoPublishConsent = await readAutoPublish(resolution);
+    const outboxError = await probeOutbox(resolution.stateDir);
     process.stdout.write(JSON.stringify({ projectId: resolution.projectId,
       collection: resolution.destination.collection, trusted,
       owner: owner?.ownerId ?? autoPublishConsent?.ownerId ?? null,
@@ -158,9 +160,11 @@ export async function main(args = []) {
       extractionMode: extractor?.mode ?? (extractor?.route ? 'prompt' : null),
       conversationTurns: extractor?.conversationTurns ?? null,
       autoPublish: trusted && autoPublishConsent !== null,
+      outbox: outboxError ? 'failed' : 'ok', ...(outboxError ? { outboxError } : {}),
       release: process.platform === 'linux' ? 'linux_experimental'
         : process.platform === 'win32' ? 'windows_experimental' : 'blocked' }) + '\n');
-    return 0;
+    if (outboxError) process.stderr.write(`blocked: outbox_failed: ${outboxError}\n`);
+    return outboxError ? 1 : 0;
   }
   if (action === 'writer-device') {
     const device = await localDevice(resolution.stateDir);

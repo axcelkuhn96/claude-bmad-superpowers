@@ -78,6 +78,8 @@ test('cli --help sai com 0 e lista os comandos', () => {
   }
   assert.match(out, /--projetos/);
   assert.match(out, /--sem-hooks/);
+  assert.match(out, /--migrar-v7/);
+  assert.match(out, /--v6/);
 });
 
 test('comando desconhecido sai com 1', () => {
@@ -589,6 +591,17 @@ test('instalar-bmad --force sem TTY e sem -y aborta sem apagar nada', async () =
   assert.ok(await existe(path.join(proj, '.claude', 'skills', 'bmad-prd')));
 });
 
+test('instalar-bmad --force em projeto BMAD 7 recusa e não apaga nada', async () => {
+  const proj = path.join(homeTmp, 'proj-bmad7');
+  await fs.mkdir(path.join(proj, '.claude', 'skills', 'bmad'), { recursive: true });
+  await fs.writeFile(path.join(proj, '.claude', 'skills', 'bmad', 'SKILL.md'), 'x', 'utf8');
+
+  const { code, out } = cli(['instalar-bmad', '--force', '-y'], { cwd: proj });
+  assert.equal(code, 1, out);
+  assert.match(out, /BMAD 7 não tem uninstall/);
+  assert.ok(await existe(path.join(proj, '.claude', 'skills', 'bmad', 'SKILL.md')));
+});
+
 test('status lê a versão do BMAD do manifest de um projeto registrado', async () => {
   const proj = path.join(homeTmp, 'proj-bmad');
   const reg = path.join(claude, 'cbs-overrides', '.projetos-bmad');
@@ -598,6 +611,28 @@ test('status lê a versão do BMAD do manifest de um projeto registrado', async 
   assert.match(out, /BMAD no diretório atual: ✓ .*\(v6\.12\.0\)/);
   assert.match(out, /Projetos BMAD registrados \(1\)/);
   assert.match(out, new RegExp(`✓ ${proj.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+BMAD 6\\.12\\.0`));
+});
+
+test('status mostra major, versão e setup do BMAD por projeto registrado', async () => {
+  const reg = path.join(claude, 'cbs-overrides', '.projetos-bmad');
+  const v6 = path.join(homeTmp, 'proj-bmad');
+  const v7ok = path.join(homeTmp, 'proj-bmad7-ok');
+  const v7pend = path.join(homeTmp, 'proj-bmad7-pend');
+  for (const d of [v7ok, v7pend]) {
+    await fs.mkdir(path.join(d, '.claude', 'skills', 'bmad'), { recursive: true });
+    await fs.writeFile(path.join(d, '.claude', 'skills', 'bmad', 'SKILL.md'), 'x', 'utf8');
+    await fs.mkdir(path.join(d, '.claude', 'skills', 'bmod-method'), { recursive: true });
+    await fs.writeFile(path.join(d, '.claude', 'skills', 'bmod-method', 'bmod.toml'), '[bmod]\nversion = "7.2.1"\n', 'utf8');
+  }
+  await fs.mkdir(path.join(v7ok, '_bmad', 'scripts'), { recursive: true });
+  await fs.writeFile(path.join(v7ok, '_bmad', 'scripts', 'render_skill.py'), '', 'utf8');
+  await fs.writeFile(reg, [v6, v7ok, v7pend].join('\n') + '\n', 'utf8');
+  const { code, out } = cli(['status'], { cwd: v6 });
+  assert.equal(code, 0, out);
+  const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(out, new RegExp(`✓ ${esc(v6)}\\s+BMAD 6\\.12\\.0 \\(v6 — migração: cbs instalar-bmad --migrar-v7\\)`));
+  assert.match(out, new RegExp(`✓ ${esc(v7ok)}\\s+BMAD 7\\.2\\.1 \\(setup ok\\)`));
+  assert.match(out, new RegExp(`✓ ${esc(v7pend)}\\s+BMAD 7\\.2\\.1 \\(setup pendente: cbs instalar-bmad --update\\)`));
 });
 
 test('remover com settings.json inválido aborta sem apagar nada e só manda corrigir o JSON', async () => {
@@ -626,8 +661,10 @@ test('remover -y apaga só arquivos com marcador e preserva cbs-overrides', asyn
   assert.ok(!(await existe(path.join(claude, 'agents', 'cbs-reviewer.md'))), 'agente com marcador removido');
   assert.ok(await existe(path.join(claude, 'personas', 'ponytail.md')), 'arquivo sem marcador preservado');
   assert.ok(await existe(path.join(claude, 'cbs-overrides', 'models.yml')));
-  assert.match(out, /superpowers@superpowers-marketplace/);
-  assert.match(out, /bmad-method uninstall/);
+  assert.match(out, /superpowers@claude-plugins-official/);
+  assert.match(out, /npx bmad-method@6\.12\.4 uninstall/);
+  assert.match(out, /BMad Agent/);
+  assert.match(out, /npx skills remove/);
   assert.deepEqual(await lerJson(path.join(claude, 'settings.json')), SETTINGS_INICIAL, 'settings.json volta ao estado anterior');
   assert.ok(!(await existe(path.join(claude, 'hooks', 'cbs-no-verify.mjs'))), 'hook com marcador removido');
   assert.ok(!(await existe(path.join(claude, 'hooks', 'cbs-node.sh'))), 'launcher removido');
