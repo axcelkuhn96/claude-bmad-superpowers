@@ -441,7 +441,7 @@ Cada task do plano recebe a marcação `(domínio: <linguagem>+<área>; tipo: <t
 | Domínio | Sinais (resumo) |
 |---|---|
 | `frontend` | `*.blade.php`, `src/components/`, `*.tsx/.vue/.svelte`, `*.css`, `app/Livewire/**`, `react-native`/`expo` no `package.json`; tela, componente, layout, dashboard |
-| `database` | `migrations/`, `prisma/`, `alembic/`, `*.sql`, models; tabela, índice, migration, query |
+| `database` | `migrations/`, `prisma/`, `alembic/`, `*.sql`, models; tabela, índice, migration, query — carrega também a skill `dba` (`~/.claude/skills/dba/`) |
 | `laravel` | `composer.json` com `laravel/framework` + `app/**`, `routes/**`; controller, job, policy, Eloquent |
 | `python` | `pyproject.toml` / `requirements*.txt` + `*.py`; script, ETL, FastAPI/Django, pytest |
 | `node` | `package.json` com `express`/`fastify`/`@nestjs/core`/`koa`/`hono` + servidor em `src/**`; endpoint, middleware, JWT, fila |

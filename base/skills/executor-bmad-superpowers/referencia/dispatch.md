@@ -20,7 +20,7 @@ O task reviewer recebe as Global Constraints por contrato do SDD, e o implemente
 ### Resumo vinculante (≤10 linhas)
 1. Menor superfície: reusar > stdlib > nativo do framework > dependência já instalada > 1 linha inline > só então build mínimo.
 2. Nunca cortar validação de input, tratamento de erro, segurança, acessibilidade ou teste.
-3. Ordem de leitura: persona dev → ponytail → linguagem (laravel | python | node) → área (frontend | database | integracao).
+3. Ordem de leitura: persona dev → ponytail → linguagem (laravel | python | node) → área (frontend | database | integracao). Domínio `database`: depois do rulebook `database.md`, leia a skill `~/.claude/skills/dba/SKILL.md` e o `references/adv-*.md` que o router dela indicar; se não existir na instalação, siga sem ela e anote `skill dba ausente`.
 4. Regra inegociável de área vence a de linguagem; ambas vencem o corte ponytail.
 5. TDD: `regra-de-negocio` = RED→GREEN com evidência no report; `operacional` / `ui` = validação E2E/browser aceita (Playwright no venv do projeto/usuário, ex.: `/tmp/pwval`; sem `agent-browser` quando o ambiente não abre janela confiável), saída/screenshots no report.
 6. Queries parametrizadas, input externo validado, segredo só por env, permissão por tenant; task backend roda `node ~/.claude/scripts/gate-seguranca.js` antes de DONE (exit 1 = não está DONE; "gate parcial" = avisar no report).

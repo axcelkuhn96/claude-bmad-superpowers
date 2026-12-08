@@ -94,3 +94,15 @@ test('executor SKILL.md e commands documentam paralelo=', () => {
     assert.ok(c.includes('paralelo=N') && c.includes('paralelo=off'), `${f}: paralelo=N/off`);
   }
 });
+
+test('domínio database carrega a skill dba (opcional na instalação)', () => {
+  const db = ler('base/personas/dominios/database.md');
+  assert.ok(db.includes('~/.claude/skills/dba/SKILL.md') && db.includes('references/'));
+  assert.ok(!db.includes('não há skill oficial'));
+  const d = ler(`${EXEC}/referencia/dispatch.md`);
+  assert.match(d, /Domínio `database`: depois do rulebook `database\.md`, leia a skill `[^`]*dba\/SKILL\.md`/);
+  assert.match(ler(`${EXEC}/referencia/roteamento.md`), /\| `database` \|[^\n]*`dba`/);
+  const r = ler('base/skills/revisor/SKILL.md');
+  assert.match(r, /domínio `database`[^\n]*skill `dba`/);
+  for (const t of [db, d, r]) assert.match(t, /não existir na instalação|ausente/);
+});
