@@ -78,6 +78,8 @@ test('cli --help sai com 0 e lista os comandos', () => {
   }
   assert.match(out, /--projetos/);
   assert.match(out, /--sem-hooks/);
+  assert.match(out, /--migrar-v7/);
+  assert.match(out, /--v6/);
 });
 
 test('comando desconhecido sai com 1', () => {
@@ -627,7 +629,9 @@ test('remover -y apaga só arquivos com marcador e preserva cbs-overrides', asyn
   assert.ok(await existe(path.join(claude, 'personas', 'ponytail.md')), 'arquivo sem marcador preservado');
   assert.ok(await existe(path.join(claude, 'cbs-overrides', 'models.yml')));
   assert.match(out, /superpowers@claude-plugins-official/);
-  assert.match(out, /bmad-method uninstall/);
+  assert.match(out, /npx bmad-method@6\.12\.4 uninstall/);
+  assert.match(out, /BMad Agent/);
+  assert.match(out, /npx skills remove/);
   assert.deepEqual(await lerJson(path.join(claude, 'settings.json')), SETTINGS_INICIAL, 'settings.json volta ao estado anterior');
   assert.ok(!(await existe(path.join(claude, 'hooks', 'cbs-no-verify.mjs'))), 'hook com marcador removido');
   assert.ok(!(await existe(path.join(claude, 'hooks', 'cbs-node.sh'))), 'launcher removido');
