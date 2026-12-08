@@ -1,0 +1,52 @@
+// Testes de conteúdo (texto) das skills/commands/guias para BMAD 7 e Superpowers 7.0.2.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel) => fs.readFileSync(path.join(raiz, rel), 'utf8');
+const EXEC = 'base/skills/executor-bmad-superpowers';
+
+test('executor SKILL.md: BMAD 7 e Superpowers 7.0.2', () => {
+  const s = ler(`${EXEC}/SKILL.md`);
+  for (const proibido of ['bmad-create-epics-and-stories', 'bmad-spec', 'bmad-prd', 'bmad-architecture', 'BMAD 6.12']) {
+    assert.ok(!s.includes(proibido), `SKILL.md não deve citar ${proibido}`);
+  }
+  for (const exigido of ['referencia/bmad.md', 'bmad-agent-po', 'Superpowers ≥ 7.0.2', 'references/final-review.md', 'bmad-build', 'bmad-build-auto']) {
+    assert.ok(s.includes(exigido), `SKILL.md deve citar ${exigido}`);
+  }
+  assert.match(s, /Nunca[^\n]*bmad-build-auto|bmad-build-auto[^\n]*(proib|nunca)/i);
+});
+
+test('executor SKILL.md fica abaixo de 20000 bytes', () => {
+  assert.ok(Buffer.byteLength(ler(`${EXEC}/SKILL.md`)) < 20_000);
+});
+
+test('referencia/bmad.md: seções v7 e v6 legado e caminhos', () => {
+  const s = ler(`${EXEC}/referencia/bmad.md`);
+  assert.match(s, /^#+ .*BMAD 7/m);
+  assert.match(s, /^#+ .*BMAD 6\.12 \(legado\)/m);
+  for (const t of ['.claude/skills/bmad-agent-po/assets/story-template.md', 'backlog/story-', '_bmad/scripts/render_skill.py', 'uv']) {
+    assert.ok(s.includes(t), `bmad.md deve citar ${t}`);
+  }
+});
+
+test('persona-dev.md: contrato v7 com nota de legado v6', () => {
+  const s = ler(`${EXEC}/referencia/persona-dev.md`);
+  assert.ok(s.includes('REQ') && s.includes('Verification'));
+  assert.match(s, /Legado v6/);
+  assert.ok(!/Atualize \*\*File List\*\* e \*\*Dev Agent Record\*\* na story/.test(s));
+  assert.ok(!/status → \*\*Ready for Review\*\*/.test(s.split(/Legado v6/)[0]));
+});
+
+test('entrega.md: valores de BMAD incluem v6-legado', () => {
+  assert.ok(ler(`${EXEC}/referencia/entrega.md`).includes('BMAD: skill | template | simulado | v6-legado'));
+});
+
+test('dispatch.md: todo cabeçalho de task casa o contrato do task-brief 7.0.2', () => {
+  const linhas = ler(`${EXEC}/referencia/dispatch.md`).split('\n').filter((l) => /^### Task/.test(l));
+  assert.ok(linhas.length >= 1);
+  for (const l of linhas) assert.match(l, /^### Task \S+:/);
+});

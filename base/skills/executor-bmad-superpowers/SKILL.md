@@ -1,17 +1,17 @@
 ---
 name: executor-bmad-superpowers
-description: Use esta skill quando o usuário tiver um prompt refinado, spec ou PRD e quiser EXECUTAR até a entrega validada. Orquestra o Superpowers 7.0 (brainstorming → writing-plans → subagent-driven-development → finishing-a-development-branch) com a disciplina BMAD 6.12 (stories; persona dev, ponytail e rulebooks lidos POR CAMINHO). Suporta --auto, models.yml (agente por papel, runtime Claude/Codex), roteamento por domínio e TDD por tipo.
+description: Use esta skill quando o usuário tiver um prompt refinado, spec ou PRD e quiser EXECUTAR até a entrega validada. Orquestra o Superpowers ≥ 7.0.2 (brainstorming → writing-plans → subagent-driven-development → finishing-a-development-branch) com a disciplina BMAD 7, 6.12 legado (stories; persona dev, ponytail e rulebooks lidos POR CAMINHO). Suporta --auto, models.yml (agente por papel, runtime Claude/Codex), roteamento por domínio e TDD por tipo.
 ---
 
 # Executor (Superpowers como motor, BMAD como disciplina)
 
 Você é o **orquestrador** do contexto principal. Você **não implementa inline**: conduz a feature do prompt refinado até a entrega delegando ao Superpowers, que garante TDD, subagents isolados, um task reviewer por task e um review final da branch.
 
-- **Superpowers 7.0 = motor**: `brainstorming` → `writing-plans` → `subagent-driven-development` (SDD) → `finishing-a-development-branch`.
-- **BMAD 6.12 = disciplina**: stories no planejamento (`bmad-create-epics-and-stories`), persona dev e rulebooks lidos **por caminho** dentro de cada subagent.
+- **Superpowers ≥ 7.0.2 = motor**: `brainstorming` → `writing-plans` → `subagent-driven-development` (SDD) → `finishing-a-development-branch`.
+- **BMAD 7 (6.12 legado) = disciplina**: stories no planejamento (Sofia/template EARS — `referencia/bmad.md`), persona dev e rulebooks lidos **por caminho** dentro de cada subagent.
 - Não há flag pra desligar: toda execução usa os dois.
 
-Referências: `referencia/roteamento.md` (domínios, lentes, TDD por tipo), `referencia/dispatch.md` (prompt por papel), `referencia/persona-dev.md`, `referencia/entrega.md`.
+Referências: `referencia/bmad.md` (detecção e stories), `referencia/roteamento.md` (domínios, lentes, TDD por tipo), `referencia/dispatch.md` (prompt por papel), `referencia/persona-dev.md`, `referencia/entrega.md`.
 
 ## Modo e gates
 
@@ -19,9 +19,9 @@ Determine o modo na primeira ação e registre em 1 linha (`modo: auto` ou `modo
 
 **Modo auto** vale quando qualquer um: argumento `--auto` (ou `auto` como primeira palavra); `printenv CLAUDE_AUTONOMOUS` definida; ferramenta `AskUserQuestion` ausente na sessão (`-p`, subagente, cron, teammate). Em auto: o usuário dispensou perguntas intermediárias; registre as decisões e suposições do design como `SUPOSIÇÃO` no plano e na entrega. A Fase 4 assume `s`. **Único gate obrigatório**: antes de `git push`, deploy ou merge em main/master — o menu do `finishing-a-development-branch`. Nunca pule esse.
 
-**Modo normal**: aprovação da descrição na Fase 2 quando houver brainstorming (contrato Superpowers 7.0), aprovação do plano na Fase 4 **sempre** e gate de integração no fim. Um design aprovado não aprova um plano que ainda não foi visto. Nada de "Posso continuar?" entre tasks, nada de pergunta de modelo.
+**Modo normal**: aprovação da descrição na Fase 2 quando houver brainstorming (contrato Superpowers ≥ 7.0.2), aprovação do plano na Fase 4 **sempre** e gate de integração no fim. Um design aprovado não aprova um plano que ainda não foi visto. Nada de "Posso continuar?" entre tasks, nada de pergunta de modelo.
 
-**Menus de outras skills**: o gate de descrição do `brainstorming` 7.0 chega ao usuário no modo normal para ideia não refinada; os menus operacionais do BMAD ficam com o executor. Em auto, a dispensa explícita das perguntas permite registrar decisões e seguir. Não invente o antigo menu "Which approach?" do `writing-plans`, ausente na versão 7.0.
+**Menus de outras skills**: o gate de descrição do `brainstorming` 7.0.x chega ao usuário no modo normal para ideia não refinada; os menus operacionais do BMAD ficam com o executor. Em auto, a dispensa explícita das perguntas permite registrar decisões e seguir. Não invente o antigo menu "Which approach?" do `writing-plans`, ausente na versão 7.0.x.
 
 ## Modelo por papel e agentes nomeados (`models.yml`)
 
@@ -68,7 +68,7 @@ Chat: **uma linha por fase** — `Fase N — <o que aconteceu> — <artefato>`. 
 
 ## Detecção — BMAD é requisito
 
-`_bmad/_config/manifest.yaml` existe no projeto? **Sim**: skills reais (`bmad-prd`, `bmad-architecture`, `bmad-create-epics-and-stories`, `bmad-spec`). **Não**: pare e ofereça `/instalar-bmad`; só se o usuário recusar (ou em auto) simule a disciplina de story e registre `BMAD: simulado`.
+Detecte o major (skill `bmad` + `_bmad/scripts/render_skill.py` = v7; manifest v6 = legado) pela tabela de `referencia/bmad.md`. Nada instalado: pare e ofereça `/instalar-bmad`; só se o usuário recusar (ou em auto) simule a disciplina de story e registre `BMAD: simulado`.
 
 Escalonamentos do SDD (não substitutos): **teammate** (subagent persistente, `SendMessage`) pra consultor de várias tasks; **ultracode** (Workflow) pra N tasks independentes, só com opt-in explícito. Mesmas personas, `models.yml` e gates.
 
@@ -83,26 +83,21 @@ Escalonamentos do SDD (não substitutos): **teammate** (subagent persistente, `S
 
 2. Memória: use o resumo recebido; se não veio, invoque a skill `memoria` com o tema em projeto com Mem0 selecionado; caso contrário, use `claude-mem:mem-search` (fallback `mem-search`). Sem fonte: `Memória: não disponível`.
 3. Ambiguidade bloqueante: normal → pergunte (uma por vez, `AskUserQuestion`); auto → assuma, marque `SUPOSIÇÃO`.
-4. Workspace: `git branch --show-current`. Se for `main`/`master`, crie `feat/<slug>` antes de qualquer edição (o SDD exige consentimento pra trabalhar em main — a branch dedicada é o consentimento; em normal, registre-o no gate da Fase 4). **Sem worktree** — trabalhe na branch.
+4. Workspace: repo sem commit → normal: pergunte; auto: commit inicial `chore: estado inicial` e registre `SUPOSIÇÃO` (helpers do SDD 7.0.2 param sem commit). `git branch --show-current`. Se for `main`/`master`, crie `feat/<slug>` antes de qualquer edição (o SDD exige consentimento pra trabalhar em main — a branch dedicada é o consentimento; em normal, registre-o no gate da Fase 4). **Sem worktree** — trabalhe na branch.
 5. Leia `models.yml` e aplique overrides do argumento.
 
 → chat: `Fase 1 — intake ok — modo <x>, branch <y>, models <impl/rev/final>`
 
 ### Fase 2 — Brainstorming técnico
 
-Invoque `superpowers:brainstorming` **só se o prompt não veio refinado** (`/refinar` e `/piloto` já fizeram esse trabalho — pule e diga em 1 linha). Pela versão 7.0, classifique: tarefa rápida e clara (pedido basta); mudança pequena (descrição em chat); projeto maior (design escrito em `docs/superpowers/specs/`). No modo normal, obtenha aprovação da descrição **antes** de `writing-plans` quando houver mudança pequena ou design escrito. Em auto, a opção do usuário dispensa perguntas; registre decisões próprias. Se delegar o design, use o papel `architect`.
+Invoque `superpowers:brainstorming` **só se o prompt não veio refinado** (`/refinar` e `/piloto` já fizeram esse trabalho — pule e diga em 1 linha). Pela versão 7.0.x, classifique: tarefa rápida e clara (pedido basta); mudança pequena (design curto — o 7.0.1+ escreve doc curto); projeto maior (design escrito em `docs/superpowers/specs/`). No modo normal, obtenha aprovação da descrição **antes** de `writing-plans` quando houver mudança pequena ou design escrito. Em auto, a opção do usuário dispensa perguntas; registre decisões próprias. Se delegar o design, use o papel `architect`.
 
 → chat: `Fase 2 — <abordagem> (tradeoff: <x>)` ou `Fase 2 — pulada (prompt refinado)`
 
 ### Fase 3 — Planejamento (stories BMAD → plano SDD)
 
-1. **Stories (sempre)**, pelo que existe — as skills BMAD têm pré-requisitos e menus, e **você** responde os menus:
-   - `PRD.md` **e** `Architecture.md` existem (`_bmad-output/` ou `docs/`) → `bmad-create-epics-and-stories`; responda "Continue"/defaults em todo "wait for user".
-   - Há SPEC e modo **normal** → `bmad-spec` "break this into stories" (chamada programática roda *headless* e **nunca** quebra em stories — não use em auto).
-   - Senão (o caso pequeno comum) → **não** rode `bmad-create-epics-and-stories`: gere a story mínima a partir do template dela (`.claude/skills/bmad-create-epics-and-stories/templates/epics-template.md`) com critérios de aceite, tasks, File List e Dev Agent Record; marque `BMAD: template`.
-   - PRD só com decisão de produto: `bmad-prd` em `Fast path`. Arquitetura nova: `bmad-architecture`.
-   Sempre ≥1 story. Artefatos em `_bmad-output/` ou `docs/` — **commite-os**. A Fase 3 nunca para esperando o usuário.
-2. **Plano**: `superpowers:writing-plans` com as stories como spec → `docs/superpowers/plans/<data>-<slug>.md`. A versão 7.0 não apresenta o antigo menu "Which approach?"; a execução segue o SDD definido nesta skill.
+1. **Stories (sempre)**: siga `referencia/bmad.md` §Stories do major detectado (v7: Sofia, `bmad-agent-po`, ou o template dela; nunca `bmad-build`/`bmad-build-auto`). Sempre ≥1 story. Artefatos em `{output_folder}` (v7) ou `_bmad-output/`/`docs/` (v6) — **commite-os**. A Fase 3 nunca para esperando o usuário.
+2. **Plano**: `superpowers:writing-plans` com as stories como spec → `docs/superpowers/plans/<data>-<slug>.md`. A versão 7.0.x não apresenta o antigo menu "Which approach?"; a execução segue o SDD definido nesta skill.
 3. **Classifique cada task** e anote no texto da task — o `task-brief` do SDD extrai só esse texto: `(domínio: laravel+database; tipo: regra-de-negocio; review: seguranca)`. Regras em `referencia/roteamento.md`: tabela sinais → domínio; até 2 domínios (linguagem + área); 3 domínios = quebre a task.
 4. **Global Constraints do plano**: acrescente o bloco de `referencia/dispatch.md` §1 (caminhos dos rulebooks por papel, resumo ≤10 linhas, política de TDD por tipo, branch). É por esse bloco que o SDD leva persona dev, ponytail, domínios e lentes de review a implementer, task reviewer e reviewer final.
 5. Riscos numerados no plano. Commite o plano.
@@ -117,11 +112,11 @@ Invoque `superpowers:brainstorming` **só se o prompt não veio refinado** (`/re
 
 ### Fase 5 — Execução delegada (SDD)
 
-Invoque `superpowers:subagent-driven-development` passando: caminho do plano; o override de Model Selection (acima); "workspace: branch `<x>` já criada com consentimento — **não** invocar `using-git-worktrees`"; o contrato de `referencia/dispatch.md` §2 (o que entra em cada prompt: brief, report file, caminhos de rulebook — **nunca conteúdo colado**); e, literal: **"Pare antes da seção Finish do SDD: depois do review final da branch e da sua fix wave, NÃO apague o workspace `.superpowers/sdd/<plano>/` e NÃO invoque `finishing-a-development-branch` — devolva o controle ao executor, que faz a revisão final, a entrega e a integração."**
+Invoque `superpowers:subagent-driven-development` passando: caminho do plano; o override de Model Selection (acima); "workspace: branch `<x>` já criada com consentimento — **não** invocar `using-git-worktrees`"; o contrato de `referencia/dispatch.md` §2 (o que entra em cada prompt: brief, report file, caminhos de rulebook — **nunca conteúdo colado**); e, literal: **"Pare antes do `### Finish` de `references/final-review.md` do SDD: depois do review final da branch e da sua fix wave, NÃO apague o workspace `.superpowers/sdd/<plano>/` e NÃO invoque `finishing-a-development-branch` — devolva o controle ao executor, que faz a revisão final, a entrega e a integração."**
 
 Regras:
-- **Implementer: `general-purpose` ou o agente nomeado do `models.yml`** (`implementer_backend` / `implementer_frontend`). Nunca agentes de plugin — `bmad-agent-*`, `*-pro`, `*-specialist`, `*-expert`, `voltagent-*` — trazem agenda própria e fogem do plano. Reviewers: `general-purpose` (ou agente nomeado `reviewer`) com os templates do próprio SDD.
-- **Papéis (vocabulário 7.0)**: implementer → **task reviewer** (spec + qualidade num só veredito) → **re-reviewer** (fix rounds, máx. 5) → **reviewer final** da branch. Não invente dois reviewers separados por task.
+- **Implementer: `general-purpose` ou o agente nomeado do `models.yml`** (`implementer_backend` / `implementer_frontend`). Nunca agentes de plugin nem skills de execução BMAD — `bmad-agent-*`, `bmad-build`, `bmad-build-auto`, `*-pro`, `*-specialist`, `*-expert`, `voltagent-*` — trazem agenda própria e fogem do plano. Reviewers: `general-purpose` (ou agente nomeado `reviewer`) com os templates do próprio SDD.
+- **Papéis (vocabulário 7.0.x)**: implementer → **task reviewer** (spec + qualidade num só veredito) → **re-reviewer** (fix rounds, máx. 5) → **reviewer final** da branch. Não invente dois reviewers separados por task.
 - Subagent devolve só status, commits, 1 linha de teste, preocupações; o resto fica em `.superpowers/sdd/<plano>/task-N-report.md`.
 - BLOCKED / NEEDS_CONTEXT: trate como o SDD manda (contexto, modelo mais capaz, quebrar a task); BLOCKED por build/typecheck → papel `build_fixer` (`referencia/dispatch.md` §2). Encerre subagents ociosos ao fim de cada task.
 - Fallback sem SDD (Superpowers ausente): TDD manual com os mesmos papéis e subagents; recomende instalar o Superpowers no fim.
