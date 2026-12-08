@@ -7,7 +7,7 @@ Rulebooks em `~/.claude/personas/dominios/{frontend,database,laravel,python,node
 | Domínio | Sinais de arquivo | Sinais de story |
 |---|---|---|
 | `frontend` | `resources/views/**/*.blade.php`, `src/components/`, `src/app/`, `pages/`, `*.tsx` / `*.vue` / `*.svelte`, `*.css`, `tailwind.config.*`, `app/Livewire/**`, `app/Filament/**` (parte de view), `package.json` com `react-native`/`expo`, `app.json` com `expo`, `metro.config.*` | tela, componente, UI/UX, layout, responsivo, landing, dark mode, filtro, dashboard |
-| `database` | `database/migrations/`, `prisma/`, `alembic/`, `db/migrate/`, `*.sql`, models / entities / repositories, `app/Models/` quando muda schema ou query | tabela, coluna, índice, migration, query lenta, relatório, relação, banco, schema |
+| `database` | `database/migrations/`, `prisma/`, `alembic/`, `db/migrate/`, `*.sql`, models / entities / repositories, `app/Models/` quando muda schema ou query | tabela, coluna, índice, migration, query lenta, relatório, relação, banco, schema. Carrega também a skill `dba` (`~/.claude/skills/dba/SKILL.md`; ausente → siga sem ela e anote) |
 | `laravel` | `composer.json` com `laravel/framework` + qualquer `app/**`, `routes/**`, `tests/**` | controller, job, policy, Form Request, Eloquent, artisan, Livewire, Inertia |
 | `python` | `pyproject.toml` / `requirements*.txt` + `*.py` | script, ETL, FastAPI / Django, pandas, cron, pytest |
 | `node` | `package.json` com `express` / `fastify` / `@nestjs/core` / `koa` / `hono` (sem Laravel na raiz), `tsconfig.json`, `src/**/*.{ts,js}` de servidor (`server.*`, `app.*`, `routes/`, `middlewares/`, `workers/`), `vitest.config.*` / `jest.config.*` | endpoint, rota, middleware, API REST, JWT / sessão, job / fila, CLI Node, TypeScript |

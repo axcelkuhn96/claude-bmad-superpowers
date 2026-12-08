@@ -1,8 +1,8 @@
 ---
-description: Instala BMAD-METHOD no projeto atual e registra para o /atualizar conhecer. Como BMAD é interativo, delega a CLI npx que roda no terminal do usuário.
+description: Instala BMAD-METHOD 7 no projeto atual e registra para o /atualizar conhecer. Delega a CLI npx, que roda no terminal do usuário.
 ---
 
-O BMAD-METHOD tem um instalador **interativo** (perguntas em TTY) que o Claude Code não navega bem direto. Por isso, a forma certa é rodar via CLI do pacote — o `!` faz o comando rodar no terminal do usuário com TTY real, e a saída volta pra mim.
+O BMAD 7 é instalado pelo skills CLI (baixa do GitHub, por módulo) e configurado por um **setup** dentro do agente. A CLI do pacote faz as duas etapas — o `!` roda o comando no terminal do usuário com TTY real, e a saída volta pra mim.
 
 ## Passos
 
@@ -15,30 +15,36 @@ O BMAD-METHOD tem um instalador **interativo** (perguntas em TTY) que o Claude C
    ```
 
    Esse comando vai:
-   - Rodar `npx bmad-method install --directory <dir> --action install --tools claude-code --modules bmm,core --communication-language pt-BR --document-output-language pt-BR --yes` no diretório atual (agentes e documentos em português)
+   - Checar pré-requisitos: **Node 22+** e **`uv`** (as skills BMAD 7 dão HALT sem `uv`)
+   - Rodar `npx bmad-method@7.2.1 install -m core-tools#v7.2.1,method#v7.2.1 -t claude-code -y --no-telemetry` no diretório atual (refs fixos; telemetria do skills CLI desligada)
+   - Rodar o `bmad setup` headless e gravar `_bmad/custom/rules.toml` com as regras de idioma pt-BR (as flags de idioma do v6 não existem mais)
    - Após sucesso, registrar o projeto em `~/.claude/cbs-overrides/.projetos-bmad`
-   - Listar os agentes BMAD disponíveis
+   - Listar os agentes BMAD disponíveis (Mary, John, Winston, Sally, Sofia, Amelia)
 
    Se BMAD já existir no diretório, a CLI pergunta `[r]einstalar / [u]pdate / [p]ular`. Flags equivalentes:
-   - `--update` (`-u`): `bmad-method install --action update`
-   - `--force` (`-f`): reinstala do zero — roda `bmad-method uninstall` (apaga `_bmad/` e `.claude/skills/bmad-*`, preserva `_bmad-output/`) e pede confirmação; `-y` confirma sem perguntar
+   - `--update` (`-u`): atualiza dentro do mesmo major (mantém o ref gravado em `skills-lock.json`)
+   - `--migrar-v7`: projeto em BMAD 6.12 → instala v7 e conduz a migração (setup + `bmad migrate method`, com aprovação; exige árvore git limpa)
+   - `--v6`: força a instalação legada `bmad-method@6.12.4`
+   - `--force` (`-f`): só v6 — roda `bmad-method@6 uninstall` e pede confirmação; `-y` confirma. No v7 não existe `uninstall`: remova pelo agente `bmad` ou `npx skills remove`.
 
 3. Acompanhe a saída. Se o BMAD perguntar algo que a flag `--yes` não cobriu, oriente o usuário a responder.
 
 4. Após terminar, confirme:
-   - `_bmad/` existe no diretório (versão em `_bmad/_config/manifest.yaml`)
-   - `.claude/skills/bmad-*` foram criadas (skills `bmad-agent-dev`, `bmad-prd`, `bmad-create-epics-and-stories`, etc.)
+   - Skill `bmad` em `.claude/skills/bmad/` e `_bmad/scripts/render_skill.py` existem (setup feito)
+   - `skills-lock.json` na raiz do projeto — **commite-o** (instalação reproduzível)
    - Linha do diretório está em `~/.claude/cbs-overrides/.projetos-bmad`
    - `npx claude-bmad-superpowers status` lista o projeto com a versão do BMAD
 
-5. Diga ao usuário que agora ele pode usar `/refinar`, `/executar` ou `/piloto` e essas skills vão invocar os agentes BMAD automaticamente.
+5. Diga ao usuário que agora ele pode usar `/refinar`, `/executar` ou `/piloto`; o executor gera as stories via Sofia (`bmad-agent-po`) ou pelo template de story (`referencia/bmad.md`).
 
 ## Se algo der errado
 
-- `npx bmad-method install` falhar:
-  - Confira `node --version` (precisa 18+)
-  - Confira se tem `git` instalado
+- A instalação falhar:
+  - Confira `node --version` (precisa **22+**) e `uv --version`
+  - Confira se tem `git` instalado e acesso ao GitHub (o skills CLI baixa o conteúdo)
   - Reportar em https://github.com/bmad-code-org/BMAD-METHOD/issues
+
+- Skills BMAD dão HALT: falta `uv` ou o setup — instale o `uv` e rode `cbs instalar-bmad --update`.
 
 - `npx claude-bmad-superpowers` não encontrado:
   - O pacote pode não estar publicado ainda — rode pelo clone local: `node /caminho/do/clone/bin/cli.js instalar-bmad`

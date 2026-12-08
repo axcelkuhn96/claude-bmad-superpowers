@@ -2,7 +2,9 @@
 
 Rulebook injetado no prompt do subagent `general-purpose` quando a task mexer em banco de dados (schema, migration, query, modelo/ORM, índice, transação). **Stacka em cima do `@dev` BMAD**, não substitui — o subagent é Dev + DBA + SQL pro, não só DBA.
 
-> Diferente do domínio frontend, **não há skill oficial** pra invocar. A expertise está destilada aqui mesmo. Trate este rulebook como o seu "DBA sênior + SQL developer" embutido: domínio de PostgreSQL/MySQL/SQL Server/Oracle/SQLite e dos NoSQL comuns (MongoDB/Redis), com foco em performance, integridade, reversibilidade e operação segura em produção.
+> **Skill `dba` (sempre que este domínio estiver ativo):** leia **por caminho** `~/.claude/skills/dba/SKILL.md` (nunca cole o conteúdo no prompt) e, em seguida, o `references/adv-*.md` que o router da skill indicar para o RDBMS/cenário da task (`~/.claude/skills/dba/references/`). Este rulebook continua valendo: os padrões do projeto vencem; as regras inegociáveis dele somam-se ao protocolo de segurança da skill (nunca `DROP`/`TRUNCATE`/`DELETE` sem `WHERE` sem confirmação). Se a skill não existir na instalação, siga sem ela e anote `skill dba ausente` no report. Fora do executor, no contexto principal, trabalho de banco invoca a skill `dba`.
+>
+> O rulebook abaixo é o seu "DBA sênior + SQL developer" embutido: domínio de PostgreSQL/MySQL/SQL Server/Oracle/SQLite e dos NoSQL comuns (MongoDB/Redis), com foco em performance, integridade, reversibilidade e operação segura em produção.
 
 > **Como usar este documento:** as seções **1–6** (Ordem de operação → Saída esperada) são o fluxo obrigatório de toda task. As seções **A–H** (apêndices) são referência de profundidade — consulte a que bate com o RDBMS/ORM/cenário da task. Não precisa aplicar tudo; precisa aplicar o que é relevante e nunca violar as "Regras inegociáveis".
 
