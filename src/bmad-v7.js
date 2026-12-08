@@ -14,22 +14,41 @@ function toml(s) {
   return `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+// o glob do BMAD (fnmatch) não tem negação: "bmad-* menos bmad-agent-*" vira classes de caractere
+// (agent skills têm [workflow] sem as mesmas chaves e gerariam `unmatched-rule-key` no --check)
+const MATCH_WORKFLOWS = ['bmad-[!a]*', 'bmad-a[!g]*', 'bmad-ag[!e]*', 'bmad-age[!n]*', 'bmad-agen[!t]*', 'bmad-agent[!-]*'];
+
 function blocoRegra(id, match, tabela) {
-  return `[[rules]]\nid = ${toml(id)}\nmatch = ${toml(match)}\n\n[rules.${tabela}]\npersistent_facts = [${toml(FATO_IDIOMA)}]\n`;
+  const casa = Array.isArray(match) ? `[${match.map(toml).join(', ')}]` : toml(match);
+  return `[[rules]]\nid = ${toml(id)}\nmatch = ${casa}\n\n[rules.${tabela}]\npersistent_facts = [${toml(FATO_IDIOMA)}]\n`;
 }
 
 // v7 não tem as chaves communication_language/document_output_language do v6: o idioma vira regra
-// persistente (`_bmad/custom/rules.toml`). Idempotente; nunca mexe em regra de outra pessoa.
+// persistente (`_bmad/custom/rules.toml`). Idempotente; nunca mexe em regra de outra pessoa
+// (a regra do próprio CBS é identificada pelo id e, se veio de uma versão anterior, é substituída).
 export function mesclarRegrasIdioma(existente) {
-  const base = existente ?? '';
-  const faltando = [
+  let base = existente ?? '';
+  let mudou = false;
+  const faltando = [];
+  for (const [id, match, tabela] of [
     [ID_AGENTES, 'bmad-agent-*', 'agent'],
-    [ID_WORKFLOWS, 'bmad-*', 'workflow'],
-  ].filter(([id]) => !base.includes(`id = "${id}"`));
-  if (faltando.length === 0) return { texto: base, mudou: false };
-  const novos = faltando.map(([id, match, tabela]) => blocoRegra(id, match, tabela)).join('\n');
+    [ID_WORKFLOWS, MATCH_WORKFLOWS, 'workflow'],
+  ]) {
+    const bloco = blocoRegra(id, match, tabela);
+    if (!base.includes(`id = "${id}"`)) {
+      faltando.push(bloco);
+      continue;
+    }
+    const re = new RegExp(`\\[\\[rules\\]\\]\\s*\\nid = "${id}"[\\s\\S]*?(?=\\n\\[\\[rules\\]\\]|$)`);
+    const atual = base.match(re);
+    if (atual && atual[0].trimEnd() !== bloco.trimEnd()) {
+      base = base.replace(re, () => bloco.trimEnd() + (atual[0].endsWith('\n') ? '\n' : ''));
+      mudou = true;
+    }
+  }
+  if (faltando.length === 0) return { texto: base, mudou };
   const sep = base === '' ? '' : (base.endsWith('\n') ? '\n' : '\n\n');
-  return { texto: base + sep + novos, mudou: true };
+  return { texto: base + sep + faltando.join('\n'), mudou: true };
 }
 
 // TOML de respostas (--module-answers) com o default de cada pergunta pendente; null se não há nenhuma

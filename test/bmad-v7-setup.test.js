@@ -9,8 +9,37 @@ test('rules.toml: cria do zero com 2 regras pt-BR', () => {
   const { texto, mudou } = mesclarRegrasIdioma(null);
   assert.ok(mudou);
   assert.match(texto, /id = "cbs-idioma-ptbr-agentes"[\s\S]*match = "bmad-agent-\*"[\s\S]*\[rules\.agent\]/);
-  assert.match(texto, /id = "cbs-idioma-ptbr-workflows"[\s\S]*match = "bmad-\*"[\s\S]*\[rules\.workflow\]/);
+  assert.match(texto, /id = "cbs-idioma-ptbr-workflows"[\s\S]*\[rules\.workflow\]/);
   assert.match(texto, /português do Brasil \(pt-BR\)/);
+});
+// reimplementa o fnmatch do BMAD (*, ?, [abc], [!abc]) pra provar a cobertura dos globs
+function casa(nome, padrao) {
+  const re = padrao.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.').replace(/\[!/g, '[^');
+  return new RegExp(`^${re}$`).test(nome);
+}
+function matchesDoBloco(texto, id) {
+  const m = texto.match(new RegExp(`id = "${id}"\\nmatch = (.*)\\n`));
+  return [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]);
+}
+test('rules.toml: regra de workflow não casa agent skills (bmad-agent-*) mas casa as demais', () => {
+  const { texto } = mesclarRegrasIdioma(null);
+  const pats = matchesDoBloco(texto, 'cbs-idioma-ptbr-workflows');
+  const vale = (n) => pats.some((p) => casa(n, p));
+  for (const n of ['bmad-agent-dev', 'bmad-agent-po', 'bmad-agent-pm', 'bmad-agent-architect', 'bmad-agent-x']) assert.equal(vale(n), false, n);
+  for (const n of ['bmad-build', 'bmad-review', 'bmad-code-review', 'bmad-brainstorming', 'bmad-advanced-elicitation', 'bmad-agentless']) assert.equal(vale(n), true, n);
+});
+test('rules.toml: migra a regra de workflow antiga (match = "bmad-*") sem duplicar e sem tocar a alheia', () => {
+  const antiga = '[[rules]]\nid = "time"\nmatch = "bmad-*"\n\n[[rules]]\nid = "cbs-idioma-ptbr-workflows"\nmatch = "bmad-*"\n\n[rules.workflow]\npersistent_facts = ["velho"]\n\n[[rules]]\nid = "outra"\nmatch = "x"\n';
+  const r = mesclarRegrasIdioma(antiga);
+  assert.ok(r.mudou);
+  assert.equal(r.texto.match(/id = "cbs-idioma-ptbr-workflows"/g).length, 1);
+  assert.doesNotMatch(r.texto, /velho/);
+  assert.match(r.texto, /id = "time"\nmatch = "bmad-\*"/);
+  assert.match(r.texto, /id = "outra"\nmatch = "x"/);
+  assert.doesNotMatch(r.texto, /id = "cbs-idioma-ptbr-workflows"\nmatch = "bmad-\*"/);
+  const r2 = mesclarRegrasIdioma(r.texto);
+  assert.equal(r2.mudou, false);
+  assert.equal(r2.texto, r.texto);
 });
 test('rules.toml: idempotente e preserva regra alheia', () => {
   const alheio = '[[rules]]\nid = "time"\nmatch = "bmad-*"\n';
