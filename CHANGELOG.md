@@ -2,6 +2,42 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.18.0] - 2026-12-08
+
+### BMAD 7
+- **Instalação fixada:** `instalar-bmad` passa a instalar o BMAD 7.2.1 (`#v7.2.1`), em vez de deixar o `npx` resolver a versão. `--v6` mantém a instalação legada.
+- **Setup headless:** o setup do BMAD 7 roda sem perguntas interativas, aceitando os defaults das perguntas pendentes (documentado e impresso); o arquivo de respostas fica em diretório privado.
+- **pt-BR:** idioma configurado via `rules.toml`.
+- **Stories:** geradas pela Sofia com o template EARS; persona dev atualizada para a v7.
+- **Status:** `cbs status` mostra major, versão e setup do BMAD por projeto registrado.
+
+### Compatibilidade
+- **BMAD 6.12 legado:** fixado em 6.12.4 (`--v6`), com documentação na seção Legado v6 do README.
+- **`atualizar` não cruza major:** projetos v6 continuam na v6 e projetos v7 na v7; projetos de estado indeterminado ou com pré-requisitos ausentes são pulados com aviso.
+- **`--migrar-v7`:** migração opt-in da v6 para a v7, com backup; exige git para poder reverter e não apaga nada.
+
+### Corrigido
+- **`npx` sem versão:** resolvia a 7.2.1 e fazia install/update falharem; `--force` chegava a apagar `_bmad/`. Todos os spawns usam versão fixada, e `--force` com v7 é recusado.
+- **Arquivo temporário inseguro:** o arquivo de respostas do setup fica em diretório privado (`mkdtemp`, modo 0700), com `wx` e 0600, removido ao final.
+
+### Superpowers
+- **Canônico `claude-plugins-official`**, com piso 7.0.2; `status` avisa versão abaixo do piso, duas chaves habilitadas e entradas de projeto defasadas, e indica o comando de correção.
+- Ajustes nas Fases 1, 2 e 5 do executor (revisão final, proibição de `bmad-build`/`bmad-build-auto`, repositório sem commit).
+
+### Memória
+- **Marcador de trava do outbox se recupera sozinho:** após troca de inode (por exemplo, restauração do home), o marcador `cbs-kernel-lock-v1` bem formado e obsoleto é reescrito atomicamente. Marcador malformado ou legado continua recusado.
+- **`cbs memoria status`/`check` sondam o outbox:** informam `outbox: ok|failed` e saem com código 1 (`outbox: "failed"`) em caso de falha. Contexto: a extração estava parada silenciosamente em todos os projetos desde uma restauração do home.
+
+### Executor paralelo
+- **`paralelo=N`** (padrão 4) e **`paralelo=off`** em `/executar` e `/piloto`: trilhas independentes em worktrees, um controlador, review por trilha, merge sequencial e ledger único (`referencia/paralelo.md`).
+- **Limpeza obrigatória** de worktree, branch e docker após a integração.
+
+### Domínio database
+- O domínio `database` passa a usar a skill `dba` (lida por caminho; se ausente, segue sem ela e anota).
+
+### Requisitos
+- Node 22 e `uv` para o BMAD 7.
+
 ## [0.17.0] - 2026-11-01
 
 ### Memória em vários computadores
