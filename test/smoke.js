@@ -626,7 +626,7 @@ test('remover -y apaga só arquivos com marcador e preserva cbs-overrides', asyn
   assert.ok(!(await existe(path.join(claude, 'agents', 'cbs-reviewer.md'))), 'agente com marcador removido');
   assert.ok(await existe(path.join(claude, 'personas', 'ponytail.md')), 'arquivo sem marcador preservado');
   assert.ok(await existe(path.join(claude, 'cbs-overrides', 'models.yml')));
-  assert.match(out, /superpowers@superpowers-marketplace/);
+  assert.match(out, /superpowers@claude-plugins-official/);
   assert.match(out, /bmad-method uninstall/);
   assert.deepEqual(await lerJson(path.join(claude, 'settings.json')), SETTINGS_INICIAL, 'settings.json volta ao estado anterior');
   assert.ok(!(await existe(path.join(claude, 'hooks', 'cbs-no-verify.mjs'))), 'hook com marcador removido');

@@ -6,7 +6,7 @@ import {
   lerVersaoPacote, lerVersaoInstalada, existe, RAIZ_CLAUDE,
 } from './caminhos.js';
 import { lerSettings, listarHooksCbs } from './hooks-settings.js';
-import { temBinarioClaude, plugInstalado, versoesPlugin } from './superpowers.js';
+import { temBinarioClaude, plugInstalado, versoesPlugin, chavesHabilitadas, compararVersao, SUPERPOWERS_CANONICO, SUPERPOWERS_PISO } from './superpowers.js';
 import { temBmadAqui, versaoBmadEm, listarProjetosBmad } from './bmad.js';
 
 // skills de domínio que o roteador de personas (executor) sabe usar se estiverem presentes
@@ -140,8 +140,17 @@ export async function status(_args = []) {
   if (sp.length === 0) {
     console.log(`Plugin Superpowers: ${(await plugInstalado('superpowers')) ? '✓ instalado (versão não lida)' : '✗ não detectado'}`);
   } else {
-    const usuario = sp.find((e) => e.scope === 'user') || sp[0];
+    const habilitadas = await chavesHabilitadas('superpowers');
+    const usuario = sp.find((e) => e.scope === 'user' && habilitadas.includes(e.chave))
+      || sp.find((e) => habilitadas.includes(e.chave))
+      || sp.find((e) => e.scope === 'user') || sp[0];
     console.log(`Plugin Superpowers: ✓ ${usuario.version} (${usuario.chave}, escopo ${usuario.scope})`);
+    console.log(`  chave habilitada: ${habilitadas.length ? habilitadas.join(', ') : 'nenhuma em enabledPlugins'} (canônica: ${SUPERPOWERS_CANONICO})`);
+    if (compararVersao(usuario.version, SUPERPOWERS_PISO) < 0) console.log(`  ⚠  ${usuario.version} < ${SUPERPOWERS_PISO} (mínimo): atualize dentro do Claude Code com /plugin update ${usuario.chave}`);
+    if (habilitadas.length > 1) console.log(`  ⚠  mais de uma chave superpowers@* habilitada (${habilitadas.join(', ')}): skills duplicadas — desabilite uma`);
+    for (const e of sp.filter((x) => x.scope !== 'user' && compararVersao(x.version, SUPERPOWERS_PISO) < 0)) {
+      console.log(`  ⚠  entrada de projeto ${e.version} < ${SUPERPOWERS_PISO} (${e.chave}${e.projectPath ? ' em ' + e.projectPath : ''})`);
+    }
     const outras = sp.filter((e) => e !== usuario && e.version !== usuario.version);
     for (const o of outras) console.log(`  também: ${o.version} (${o.chave}, escopo ${o.scope}${o.projectPath ? ' em ' + o.projectPath : ''})`);
   }
