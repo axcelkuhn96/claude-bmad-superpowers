@@ -425,6 +425,24 @@ Contexto: diagnóstico em `/home/axcel/cbs-lab/docs/analises/2026-12-08-diagnost
 - [ ] Rodar `npm test` completo → verde.
 - [ ] Commit: `fix(memoria): outbox lock se auto-corrige após troca de inode e status acusa falha do outbox`.
 
+### Task 16: Executor — execução paralela por trilhas (hoje é 1 task por vez)
+
+Pedido do usuário (2026-12-08): o `/executar` deve paralelizar várias tasks; hoje o SDD despacha 1 implementer por vez e o executor proíbe worktree.
+
+**Files:** Create `base/skills/executor-bmad-superpowers/referencia/paralelo.md` · Modify `base/skills/executor-bmad-superpowers/SKILL.md` (Fase 1 passo 4 "Sem worktree"; Fase de execução que invoca o SDD; flags), `referencia/dispatch.md` (se citar "um implementer por vez"), `base/commands/executar.md` e `base/commands/piloto.md` (flag) · Modify `test/executor-bmad7.test.js` (asserts de conteúdo) · README (seção do /executar: 2-3 linhas).
+
+- [ ] **Step 1: testes de conteúdo (falham primeiro):** `referencia/paralelo.md` existe e cita: "trilha", "worktree", matriz de arquivos por task, "paralelo=", limite padrão 4, merge sequencial das trilhas, review por trilha, review final da branch integrada; `SKILL.md` cita `referencia/paralelo.md` e a flag `paralelo=` e continua < 20_000 bytes; commands `executar.md`/`piloto.md` documentam `paralelo=N` e `paralelo=off`.
+- [ ] **Step 2: conteúdo de `referencia/paralelo.md`:**
+  1. **Quando:** depois do gate do plano, se o plano tem ≥ 2 tasks independentes. Padrão ligado (`paralelo=4`); `paralelo=off` volta ao SDD sequencial puro; `paralelo=N` limita trilhas simultâneas.
+  2. **Matriz de conflito (o executor monta, grava no ledger):** para cada task, os arquivos de **Files** + arquivos de teste + `package.json`/arquivos de registro compartilhados; dependências explícitas (task X consome símbolo/arquivo produzido por Y). Duas tasks são da mesma trilha se compartilham arquivo de código ou dependem uma da outra; arquivos de "registro" (ex.: `package.json` scripts, índices, CHANGELOG) **não** forçam mesma trilha — viram conflito trivial resolvido no merge. Tasks de release/versão/validação final ficam fora das trilhas (rodam depois do merge).
+  3. **Trilhas:** cada trilha = cadeia ordenada de tasks; uma branch `feat/<slug>-<trilha>` + worktree próprio (`superpowers:using-git-worktrees`) a partir do mesmo commit base. Um implementer por trilha (modelo pelo `models.yml`/roteamento por domínio da task), que faz as tasks da trilha em ordem, com TDD e commit por task, report por task no workspace do plano. Sem 2 implementers no mesmo worktree.
+  4. **Review:** um `cbs-reviewer` por trilha ao fim da trilha (pacote de diff base..head da trilha, briefs e reports da trilha); fix loop do SDD (até 5 rodadas) dentro da trilha.
+  5. **Integração:** merge sequencial das trilhas na branch principal do plano (ordem: a trilha com mais dependentes primeiro); conflito → um implementer resolve com os dois lados + briefs, roda a suíte inteira; depois roda tasks finais (versão/CHANGELOG/validação) e o **review final da branch integrada** (como hoje) + gate de integração.
+  6. **Ledger:** linhas `Trilha <nome>: tasks <lista> — worktree <path> — status`; regra de retomada pós-compactação: trilha com todas as tasks `complete` não é redespachada.
+  7. **Limites:** no máximo `paralelo` trilhas ao mesmo tempo; se a matriz der 1 trilha só → sequencial normal sem worktree.
+- [ ] **Step 3: SKILL.md:** trocar "**Sem worktree** — trabalhe na branch" por "sem worktree no modo sequencial; no paralelo, siga `referencia/paralelo.md`"; na invocação do SDD, quando houver ≥ 2 trilhas, invocar o SDD **por trilha** (passando o subconjunto de tasks e o worktree) em paralelo e integrar conforme `referencia/paralelo.md`; documentar `paralelo=` junto de `models=`. Manter < 20_000 bytes (enxugar redação se preciso, sem perder regra).
+- [ ] **Step 4:** `npm test` → PASS. **Step 5:** commit `feat(executor): execução paralela por trilhas em worktrees (paralelo=N)`.
+
 ---
 
 ## 7. Go / no-go
