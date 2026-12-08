@@ -4,13 +4,15 @@ Leia só a seção do major detectado. Esta é a **única** referência que cita
 
 ## Detecção
 
-| Sinal no projeto | Major | Ação |
-|---|---|---|
-| skill `bmad` (`.claude/skills/bmad/`) **e** `_bmad/scripts/render_skill.py` | v7 pronto | siga §BMAD 7 |
-| skill `bmad` **sem** `_bmad/scripts/render_skill.py` | v7 sem setup | **pare** e peça `cbs instalar-bmad --update` (roda o setup headless) |
-| `_bmad/_config/manifest.yaml` **sem** skill `bmad` | v6 | siga §BMAD 6.12 (legado) + 1 linha recomendando `cbs instalar-bmad --migrar-v7` |
-| nada | — | ofereça `/instalar-bmad`; só se o usuário recusar (ou em auto) simule a disciplina de story e registre `BMAD: simulado` |
-| v7 mas sem `uv` no PATH | v7 | só o caminho **template** (skills v7 dão HALT sem `uv`); registre `BMAD: template (uv ausente)` |
+Avalie **na ordem**; a primeira linha que casar vence e as seguintes não se aplicam.
+
+| # | Sinal no projeto | Major | Ação |
+|---|---|---|---|
+| 1 | skill `bmad` (`.claude/skills/bmad/`) **sem** `_bmad/scripts/render_skill.py` | v7 sem setup | **pare** e peça `cbs instalar-bmad --update` (roda o setup headless) |
+| 2 | skill `bmad` **e** `_bmad/scripts/render_skill.py`, **sem** `uv` no PATH | v7 sem uv | só o caminho **template** (skills v7 dão HALT sem `uv`); registre `BMAD: template (uv ausente)` |
+| 3 | skill `bmad` **e** `_bmad/scripts/render_skill.py`, **com** `uv` no PATH | v7 pronto | siga §BMAD 7 |
+| 4 | `_bmad/_config/manifest.yaml` **sem** skill `bmad` | v6 | siga §BMAD 6.12 (legado) + 1 linha recomendando `cbs instalar-bmad --migrar-v7` |
+| 5 | nenhum dos anteriores | — | ofereça `/instalar-bmad`; só se o usuário recusar (ou em auto) simule a disciplina de story e registre `BMAD: simulado` |
 
 ## BMAD 7
 

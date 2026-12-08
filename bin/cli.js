@@ -40,8 +40,8 @@ Flags do instalar:
   --sem-hooks           Não registra os hooks CBS no ~/.claude/settings.json (os arquivos são copiados)
 
 Flags do instalar-bmad:
-  --update, -u          Atualiza a instalação existente (bmad-method install --action update)
-  --migrar-v7           Migra um projeto BMAD v6 pra v7 (opt-in; pede confirmação)
+  --update, -u          Atualiza a instalação existente dentro da major instalada (v6 ou v7), sem nunca trocar de major
+  --migrar-v7           Migra um projeto BMAD v6 pra v7 (opt-in; exige árvore git limpa; backup em cbs-overrides/backups/bmad-v6; nunca apaga)
   --v6                  Instala/mantém a major 6.12.4 em vez da 7
   --force, -f           Reinstala do zero: bmad-method uninstall + remove .claude/skills/bmad-* (pede confirmação)
   -y, --sim             Confirma o --force sem perguntar

@@ -16,7 +16,7 @@ Para cada task: arquivos de **Files** + arquivos de teste + arquivos de registro
 
 ## 3. Trilhas
 
-Trilha = cadeia ordenada de tasks, com branch `feat/<slug>-<trilha>` e worktree próprio (`superpowers:using-git-worktrees`) a partir do mesmo commit base. **Um implementer por trilha** (modelo pelo `models.yml`/domínio da task) que faz as tasks em ordem, TDD e commit por task, report por task no workspace do plano. Nunca 2 implementers no mesmo worktree.
+Trilha = cadeia ordenada de tasks, com branch `feat/<slug>-<trilha>` e worktree próprio (criado pelo executor, regra do §0: `git worktree add -b feat/<slug>-<trilha> ~/.local/state/cbs/worktrees/<slug>-<trilha> <base>`) a partir do mesmo commit base. **Um implementer por trilha** (modelo pelo `models.yml`/domínio da task) que faz as tasks em ordem, TDD e commit por task, report por task no workspace do plano. Nunca 2 implementers no mesmo worktree.
 
 ## 4. Review por trilha
 

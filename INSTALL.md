@@ -5,7 +5,7 @@
 - **Node 18+** pro CBS e **Node 22+ pro BMAD 7**: `node --version`
 - **Claude Code instalado e logado**: `claude --version`
 - (Opcional) **Git**: necessário se for usar `npx bmad-method install` em projetos
-- (Opcional, p/ BMAD 7) **`uv`** (Python 3.11+): toda skill BMAD 7 roda por ele — `uv --version`
+- **`uv`** (Python 3.11+) — **obrigatório pro BMAD 7** (as skills dão HALT sem ele); opcional só no caminho legado v6 / só-template — `uv --version`
 - Versões testadas: **Superpowers ≥ 7.0.2** (`superpowers@claude-plugins-official`), **BMAD-METHOD 7.2.1** (6.12 legado)
 
 ## Instalação rápida
