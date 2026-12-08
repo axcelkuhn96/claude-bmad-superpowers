@@ -611,6 +611,28 @@ test('status lê a versão do BMAD do manifest de um projeto registrado', async 
   assert.match(out, new RegExp(`✓ ${proj.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+BMAD 6\\.12\\.0`));
 });
 
+test('status mostra major, versão e setup do BMAD por projeto registrado', async () => {
+  const reg = path.join(claude, 'cbs-overrides', '.projetos-bmad');
+  const v6 = path.join(homeTmp, 'proj-bmad');
+  const v7ok = path.join(homeTmp, 'proj-bmad7-ok');
+  const v7pend = path.join(homeTmp, 'proj-bmad7-pend');
+  for (const d of [v7ok, v7pend]) {
+    await fs.mkdir(path.join(d, '.claude', 'skills', 'bmad'), { recursive: true });
+    await fs.writeFile(path.join(d, '.claude', 'skills', 'bmad', 'SKILL.md'), 'x', 'utf8');
+    await fs.mkdir(path.join(d, '.claude', 'skills', 'bmod-method'), { recursive: true });
+    await fs.writeFile(path.join(d, '.claude', 'skills', 'bmod-method', 'bmod.toml'), '[bmod]\nversion = "7.2.1"\n', 'utf8');
+  }
+  await fs.mkdir(path.join(v7ok, '_bmad', 'scripts'), { recursive: true });
+  await fs.writeFile(path.join(v7ok, '_bmad', 'scripts', 'render_skill.py'), '', 'utf8');
+  await fs.writeFile(reg, [v6, v7ok, v7pend].join('\n') + '\n', 'utf8');
+  const { code, out } = cli(['status'], { cwd: v6 });
+  assert.equal(code, 0, out);
+  const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(out, new RegExp(`✓ ${esc(v6)}\\s+BMAD 6\\.12\\.0 \\(v6 — migração: cbs instalar-bmad --migrar-v7\\)`));
+  assert.match(out, new RegExp(`✓ ${esc(v7ok)}\\s+BMAD 7\\.2\\.1 \\(setup ok\\)`));
+  assert.match(out, new RegExp(`✓ ${esc(v7pend)}\\s+BMAD 7\\.2\\.1 \\(setup pendente: cbs instalar-bmad --update\\)`));
+});
+
 test('remover com settings.json inválido aborta sem apagar nada e só manda corrigir o JSON', async () => {
   const arq = path.join(claude, 'settings.json');
   const valido = await fs.readFile(arq, 'utf8');

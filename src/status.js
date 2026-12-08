@@ -7,7 +7,7 @@ import {
 } from './caminhos.js';
 import { lerSettings, listarHooksCbs } from './hooks-settings.js';
 import { temBinarioClaude, plugInstalado, versoesPlugin } from './superpowers.js';
-import { temBmadAqui, versaoBmadEm, listarProjetosBmad } from './bmad.js';
+import { temBmadAqui, versaoBmadEm, listarProjetosBmad, detectarBmad } from './bmad.js';
 
 // skills de domínio que o roteador de personas (executor) sabe usar se estiverem presentes
 const SKILLS_DOMINIO = [
@@ -157,7 +157,7 @@ export async function status(_args = []) {
   }
   console.log();
 
-  // BMAD: diretório atual + projetos registrados (versão lida de _bmad/_config/manifest.yaml)
+  // BMAD: diretório atual + projetos registrados (6: manifest.yaml; 7: bmod.toml + setup feito?)
   const cwd = process.cwd();
   const bmadAqui = await temBmadAqui(cwd);
   if (bmadAqui) {
@@ -170,9 +170,17 @@ export async function status(_args = []) {
   console.log(`Projetos BMAD registrados (${projetos.length}):`);
   for (const p of projetos) {
     if (!(await existe(p))) { console.log(`  ✗ ${p}  (diretório não existe mais)`); continue; }
-    if (!(await temBmadAqui(p))) { console.log(`  ✗ ${p}  (_bmad/ não encontrado)`); continue; }
-    const v = await versaoBmadEm(p);
-    console.log(`  ✓ ${p}  BMAD ${v || '(versão não lida)'}`);
+    if (!(await temBmadAqui(p))) { console.log(`  ✗ ${p}  (BMAD não encontrado)`); continue; }
+    const info = await detectarBmad(p);
+    const v = info?.versao;
+    if (info?.major === 7) {
+      const sufixo = info.setupFeito ? 'setup ok' : 'setup pendente: cbs instalar-bmad --update';
+      console.log(`  ✓ ${p}  BMAD ${v || '7 (versão não lida)'} (${sufixo})${info.legadoV6 ? ' [resto do v6: peça ao BMad Agent \'bmad setup\']' : ''}`);
+    } else if (info?.major === 6) {
+      console.log(`  ✓ ${p}  BMAD ${v || '(versão não lida)'} (v6 — migração: cbs instalar-bmad --migrar-v7)`);
+    } else {
+      console.log(`  ✓ ${p}  BMAD (versão não lida)`);
+    }
   }
   console.log();
 }
