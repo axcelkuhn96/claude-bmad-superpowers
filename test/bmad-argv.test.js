@@ -29,7 +29,7 @@ test('v7 nunca usa flags removidas', () => {
 });
 test('setup headless', () => {
   const info = { skillBmad: '/p/.claude/skills/bmad', rootSkills: '/p/.claude/skills' };
-  assert.deepEqual(argvSetupV7(info, '/p', '/tmp/r.toml'), ['run', '--no-cache', '/p/.claude/skills/bmad/scripts/setup.py',
+  assert.deepEqual(argvSetupV7(info, '/p', '/tmp/r.toml'), ['run', '--no-cache', '--no-project', '--no-config', '/p/.claude/skills/bmad/scripts/setup.py',
     '--project-root', '/p', '--skill', '/p/.claude/skills/bmad', '--root', '/p/.claude/skills', '--module-answers', '/tmp/r.toml']);
   assert.ok(!argvSetupV7(info, '/p').includes('--module-answers'));
 });
