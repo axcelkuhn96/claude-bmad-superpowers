@@ -5,10 +5,7 @@ import { spawn } from 'node:child_process';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import process from 'node:process';
-import { registrarProjetoBmad, temBmadAqui } from './bmad.js';
-
-// idioma dos agentes e dos documentos gerados pelo BMAD (default do BMAD é English)
-const IDIOMA_BMAD = 'pt-BR';
+import { registrarProjetoBmad, temBmadAqui, argvBmadV6 } from './bmad.js';
 
 function rodarHerdandoTerminal(comando, args, opts = {}) {
   return new Promise((resolve, reject) => {
@@ -57,7 +54,7 @@ async function desinstalarBmad(dir, existente, args) {
   }
 
   try {
-    await rodarHerdandoTerminal('npx', ['--yes', 'bmad-method', 'uninstall', '--directory', dir, '--yes'], { cwd: dir });
+    await rodarHerdandoTerminal('npx', argvBmadV6('uninstall', dir), { cwd: dir });
   } catch (e) {
     console.log(`⚠  bmad-method uninstall falhou (${e.message}); removendo manualmente.`);
   }
@@ -111,16 +108,7 @@ export async function instalarBmad(args = []) {
   // --communication-language / --document-output-language (default do BMAD é English)
   // --yes (aceita defaults onde houver)
   // sem --custom-source (sinaliza ao BMAD pra não perguntar sobre custom modules)
-  const bmadArgs = [
-    '--yes', 'bmad-method', 'install',
-    '--directory', dir,
-    '--action', acao,
-    '--tools', 'claude-code',
-    '--modules', 'bmm,core',
-    '--communication-language', IDIOMA_BMAD,
-    '--document-output-language', IDIOMA_BMAD,
-    '--yes',
-  ];
+  const bmadArgs = argvBmadV6('install', dir, acao);
   // extras do usuário (filtra nossos próprios flags)
   const nossosFlags = new Set(['--force', '-f', '--update', '-u', '-y', '--sim']);
   for (const a of args) if (!nossosFlags.has(a)) bmadArgs.push(a);

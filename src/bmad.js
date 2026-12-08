@@ -6,6 +6,29 @@ import { ARQ_PROJETOS_BMAD, existe, garantirDir } from './caminhos.js';
 
 // BMAD 6.x instala em _bmad/ (+ _bmad-output/ e .claude/skills/bmad-*)
 const CANDIDATOS_BMAD = ['_bmad'];
+export const BMAD_V6_PKG = 'bmad-method@6.12.4';
+// idioma dos agentes e dos documentos gerados pelo BMAD (default do BMAD é English)
+export const IDIOMA_BMAD = 'pt-BR';
+
+// argv do npx pro instalador v6 (sempre com versão fixa: sem versão o npx resolve a 7.x)
+// 'install' = máximo não-interativo; `actionFlag` permite reinstalar sobre existente (--action update)
+export function argvBmadV6(acao, dir, actionFlag = acao) {
+  if (acao === 'uninstall') return ['--yes', BMAD_V6_PKG, 'uninstall', '--directory', dir, '--yes'];
+  if (acao === 'update') {
+    return ['--yes', BMAD_V6_PKG, 'install', '--action', 'update', '--directory', dir, '--tools', 'claude-code', '--yes'];
+  }
+  return [
+    '--yes', BMAD_V6_PKG, 'install',
+    '--directory', dir,
+    '--action', actionFlag,
+    '--tools', 'claude-code',
+    '--modules', 'bmm,core',
+    '--communication-language', IDIOMA_BMAD,
+    '--document-output-language', IDIOMA_BMAD,
+    '--yes',
+  ];
+}
+
 export const ARQ_MANIFEST_BMAD = path.join('_bmad', '_config', 'manifest.yaml');
 
 export async function temBmadAqui(dir) {
@@ -60,11 +83,7 @@ export async function atualizarBmadEmProjeto(dir) {
   }
   console.log(`\n→ Atualizando BMAD em ${dir}...`);
   try {
-    await rodarHerdandoTerminal(
-      'npx',
-      ['--yes', 'bmad-method', 'install', '--action', 'update', '--directory', dir, '--tools', 'claude-code', '--yes'],
-      { cwd: dir }
-    );
+    await rodarHerdandoTerminal('npx', argvBmadV6('update', dir), { cwd: dir });
     console.log(`✓ BMAD atualizado em ${dir}\n`);
     return true;
   } catch (e) {
