@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.18.1] - 2026-12-08
+
+### Segurança
+- **Memória (MCP read-only):** o `status` do MCP read-only e o `cbs memoria status` agora usam `inspectOutbox`, uma inspeção somente-leitura (lstat/readFile) que não adquire o lock do outbox nem cura o marcador. Marcador defasado é reportado como `outbox: "stale"` com dica; `cbs memoria check` segue como o diagnóstico/reparo explícito (sonda mutante).
+- **BMAD 7 (setup):** o `uv run` do setup agora usa `--no-project --no-config --no-cache` e roda em diretório temporário privado (não no projeto), então `pyproject.toml`/`uv.toml`/`.python-version` do projeto não influenciam o uv. O `setup.py` só roda se for arquivo regular (sem symlink) dentro da raiz de skills do projeto e se o `skills-lock.json` referenciar BMAD-METHOD em `v7.2.1`; caso contrário recusa e orienta `cbs instalar-bmad --update`.
+
 ## [0.18.0] - 2026-12-08
 
 ### BMAD 7
