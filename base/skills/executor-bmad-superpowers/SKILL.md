@@ -48,6 +48,8 @@ Resolução por papel: (1) override do argumento; (2) `models.yml`; (3) default.
 
 Detecte antes do primeiro dispatch. **Claude Code**: existe a ferramenta `Agent` com `subagent_type`/`model` → use a coluna `claude:`. **Codex**: o dispatch é por nome de agente (`~/.codex/agents/*.toml`) ou existe `CODEX_HOME`/`CODEX_CLI_PATH` no ambiente → use **somente** a coluna `codex:` (nome do agente), **nunca** nome de modelo nem effort; agente ausente → despache sem nome e deixe o `default_subagent_model` do `config.toml` decidir. Nos dois runtimes e em qualquer SO, personas e scripts ficam em `~/.claude/personas/` e `~/.claude/scripts/` (o instalador resolve o home). Todo dispatch é **nomeado** (`name: <papel>-<escopo>`, ex.: `explore-auth`, `build-t3`, `fix-final`) — regra em `referencia/dispatch.md` §2.
 
+Paralelismo: `paralelo=N` (padrão 4 trilhas simultâneas) ou `paralelo=off` — regra, matriz de conflito, merge e limpeza em `referencia/paralelo.md`.
+
 Override por argumento (vence o arquivo): `models=implementer_backend:sonnet,reviewer:opus` (parcial; valor = agente ou modelo) ou `modelo=opus` (todos os papéis, modelo direto). Nomes antigos aceitos como sinônimos: `implementer` → `implementer_backend` + `implementer_frontend`; `final_review` → `final_reviewer`; `e2e` → `tester`; `investigar` → `explorer`.
 
 Ao invocar o SDD, repasse como **override da seção Model Selection** (não como Global Constraint — Global Constraints são requisitos da spec):
@@ -83,7 +85,7 @@ Escalonamentos do SDD (não substitutos): **teammate** (subagent persistente, `S
 
 2. Memória: use o resumo recebido; se não veio, invoque a skill `memoria` com o tema em projeto com Mem0 selecionado; caso contrário, use `claude-mem:mem-search` (fallback `mem-search`). Sem fonte: `Memória: não disponível`.
 3. Ambiguidade bloqueante: normal → pergunte (uma por vez, `AskUserQuestion`); auto → assuma, marque `SUPOSIÇÃO`.
-4. Workspace: repo sem commit → normal: pergunte; auto: commit inicial `chore: estado inicial` e registre `SUPOSIÇÃO` (helpers do SDD 7.0.2 param sem commit). `git branch --show-current`. Se for `main`/`master`, crie `feat/<slug>` antes de qualquer edição (o SDD exige consentimento pra trabalhar em main — a branch dedicada é o consentimento; em normal, registre-o no gate da Fase 4). **Sem worktree** — trabalhe na branch.
+4. Workspace: repo sem commit → normal: pergunte; auto: commit inicial `chore: estado inicial` e registre `SUPOSIÇÃO` (helpers do SDD 7.0.2 param sem commit). `git branch --show-current`. Se for `main`/`master`, crie `feat/<slug>` antes de qualquer edição (o SDD exige consentimento pra trabalhar em main — a branch dedicada é o consentimento; em normal, registre-o no gate da Fase 4). Sem worktree no modo sequencial; no paralelo (`paralelo=`), siga `referencia/paralelo.md`.
 5. Leia `models.yml` e aplique overrides do argumento.
 
 → chat: `Fase 1 — intake ok — modo <x>, branch <y>, models <impl/rev/final>`
@@ -113,6 +115,8 @@ Invoque `superpowers:brainstorming` **só se o prompt não veio refinado** (`/re
 ### Fase 5 — Execução delegada (SDD)
 
 Invoque `superpowers:subagent-driven-development` passando: caminho do plano; o override de Model Selection (acima); "workspace: branch `<x>` já criada com consentimento — **não** invocar `using-git-worktrees`"; o contrato de `referencia/dispatch.md` §2 (o que entra em cada prompt: brief, report file, caminhos de rulebook — **nunca conteúdo colado**); e, literal: **"Pare antes do `### Finish` de `references/final-review.md` do SDD: depois do review final da branch e da sua fix wave, NÃO apague o workspace `.superpowers/sdd/<plano>/` e NÃO invoque `finishing-a-development-branch` — devolva o controle ao executor, que faz a revisão final, a entrega e a integração."**
+
+Com ≥ 2 trilhas independentes (matriz de arquivos, `referencia/paralelo.md`), invoque o SDD **por trilha**, em paralelo, cada uma no seu worktree; integre e limpe conforme `referencia/paralelo.md`.
 
 Regras:
 - **Implementer: `general-purpose` ou o agente nomeado do `models.yml`** (`implementer_backend` / `implementer_frontend`). Nunca agentes de plugin nem skills de execução BMAD — `bmad-agent-*`, `bmad-build`, `bmad-build-auto`, `*-pro`, `*-specialist`, `*-expert`, `voltagent-*` — trazem agenda própria e fogem do plano. Reviewers: `general-purpose` (ou agente nomeado `reviewer`) com os templates do próprio SDD.

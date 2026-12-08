@@ -6,6 +6,7 @@ description: "Fluxo completo fim-a-fim — grelha a ideia, refina em prompt prem
 
 - `--auto` (ou `auto`) → **modo autônomo**: sem grelha interativa (cada decisão vira recomendação registrada como `SUPOSIÇÃO`), sem gate 1 nem gate 2. **Único gate** = integração (menu antes de `git push` / merge / deploy). O mesmo modo vale, sem flag, se `printenv CLAUDE_AUTONOMOUS` estiver definida ou se `AskUserQuestion` não existir na sessão.
 - `--so-refinar` → executa as Etapas 0–2 e para (é o que `/refinar` e `/refinar-auto` chamam).
+- `paralelo=N` | `paralelo=off` → trilhas paralelas em worktrees (padrão `paralelo=4`; `off` = SDD sequencial). Regras em `~/.claude/skills/executor-bmad-superpowers/referencia/paralelo.md`.
 - `models=implementer_backend:opus,reviewer:fable` ou `modelo=opus` → override de `~/.claude/cbs-overrides/models.yml` (papéis: `orchestrator`, `architect`, `implementer_backend`, `implementer_frontend`, `refactor`, `reviewer`, `final_reviewer`, `tester`, `explorer`, `search`; valor = nome de agente em `~/.claude/agents` (ex.: `cbs-backend`) / `~/.codex/agents` ou modelo `sonnet|opus|fable|inherit`); repasse literal ao executor.
 
 Chat enxuto: 1 linha por etapa. O detalhe vai pros arquivos (`docs/prompts/`, plano, `.superpowers/sdd/`, `docs/analises/`).

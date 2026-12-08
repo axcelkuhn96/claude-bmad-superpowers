@@ -24,7 +24,7 @@ O task reviewer recebe as Global Constraints por contrato do SDD, e o implemente
 4. Regra inegociável de área vence a de linguagem; ambas vencem o corte ponytail.
 5. TDD: `regra-de-negocio` = RED→GREEN com evidência no report; `operacional` / `ui` = validação E2E/browser aceita (Playwright no venv do projeto/usuário, ex.: `/tmp/pwval`; sem `agent-browser` quando o ambiente não abre janela confiável), saída/screenshots no report.
 6. Queries parametrizadas, input externo validado, segredo só por env, permissão por tenant; task backend roda `node ~/.claude/scripts/gate-seguranca.js` antes de DONE (exit 1 = não está DONE; "gate parcial" = avisar no report).
-7. Branch `<nome>`; sem worktree; um commit por task.
+7. Branch `<nome>`; sem worktree no sequencial (no paralelo, o worktree da trilha — `referencia/paralelo.md`); um commit por task.
 8. Subagent não dispara subagents; devolve só status, commits, 1 linha de teste, preocupações; o resto no report file.
 ```
 

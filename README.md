@@ -105,6 +105,8 @@ Comandos de manutenção:
 | `/instalar-bmad` | Instala o BMAD no projeto atual (delega pra `cbs instalar-bmad`, interativo) |
 | `/atualizar` | Atualiza o pacote + Superpowers + BMAD dos projetos registrados |
 
+> **Paralelo:** tasks independentes rodam em trilhas: um worktree e um implementer por trilha, review por trilha, merge sequencial e limpeza de worktree, branch e Docker na integração. `paralelo=N` limita (padrão 4); `paralelo=off` volta ao sequencial (`referencia/paralelo.md`).
+
 > **BMAD roda sempre** em `/executar` e `/piloto`: o planejamento gera as stories com BMAD antes do plano do Superpowers, e cada implementer lê a persona dev. Não há flag pra desligar.
 
 > **Chat enxuto.** Todas as skills respondem com **1 linha por fase**; o conteúdo vai pra arquivo (`docs/prompts/`, `docs/analises/`, plano, `.superpowers/sdd/`). "Terminou?" se responde com a linha da fase atual.

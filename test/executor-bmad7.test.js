@@ -75,3 +75,22 @@ test('INSTALL.md cita Node 22 e uv; atualizar.md cita a chave canônica', () => 
   assert.ok(i.includes('Node 22') && i.includes('uv'));
   assert.ok(ler('base/commands/atualizar.md').includes('superpowers@claude-plugins-official'));
 });
+
+test('paralelo.md: trilhas, worktree, matriz, merge, review e limpeza', () => {
+  const s = ler(`${EXEC}/referencia/paralelo.md`);
+  for (const t of ['trilha', 'worktree', 'matriz de arquivos', 'paralelo=', 'paralelo=4', 'Merge **sequencial**', 'Review por trilha', 'review final da branch integrada',
+    'git worktree remove', 'git branch -d', 'git worktree prune', 'docker compose -p', 'down -v --remove-orphans', 'limpa (worktree, branch, docker)']) {
+    assert.ok(s.toLowerCase().includes(t.toLowerCase()), `paralelo.md deve citar ${t}`);
+  }
+});
+
+test('executor SKILL.md e commands documentam paralelo=', () => {
+  const s = ler(`${EXEC}/SKILL.md`);
+  assert.ok(s.includes('referencia/paralelo.md') && s.includes('paralelo='));
+  assert.ok(Buffer.byteLength(s) < 20_000);
+  assert.ok(!s.includes('**Sem worktree** — trabalhe na branch'));
+  for (const f of ['base/commands/executar.md', 'base/commands/piloto.md']) {
+    const c = ler(f);
+    assert.ok(c.includes('paralelo=N') && c.includes('paralelo=off'), `${f}: paralelo=N/off`);
+  }
+});
