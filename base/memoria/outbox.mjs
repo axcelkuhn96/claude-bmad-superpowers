@@ -260,6 +260,7 @@ export function createOutbox(stateDir, options = {}) {
       await syncDir(root);
       if (!await sameKernelInode()) throw new Error('outbox_lock_identity_changed');
       let legacy;
+      let staleMarker = false;
       try { legacy = await fs.lstat(lock); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       if (legacy) {
@@ -274,9 +275,27 @@ export function createOutbox(stateDir, options = {}) {
           if (opened.dev !== legacy.dev || opened.ino !== legacy.ino ||
               current.dev !== legacy.dev || current.ino !== legacy.ino) throw new Error('outbox_legacy_lock');
           const content = await marker.readFile('utf8');
-          if (content !== legacyMarker) throw new Error(content.startsWith('cbs-kernel-lock-v1 ')
-            ? 'outbox_lock_identity_changed' : 'outbox_legacy_lock');
+          if (content !== legacyMarker) {
+            if (!/^cbs-kernel-lock-v1 \d+:\d+\n$/.test(content)) throw new Error(content.startsWith('cbs-kernel-lock-v1 ')
+              ? 'outbox_lock_identity_changed' : 'outbox_legacy_lock');
+            staleMarker = true;
+          }
         } finally { await marker.close(); }
+        if (staleMarker) {
+          const temporary = path.join(root, `.${randomUUID()}.tmp`);
+          let markerHandle;
+          try {
+            markerHandle = await fs.open(temporary, 'wx', 0o600);
+            await markerHandle.writeFile(legacyMarker);
+            await markerHandle.sync();
+            await markerHandle.close(); markerHandle = null;
+            await fs.rename(temporary, lock);
+            await syncDir(root);
+          } finally {
+            await markerHandle?.close();
+            await fs.rm(temporary, { force: true });
+          }
+        }
       } else {
         const temporary = path.join(root, `.${randomUUID()}.tmp`);
         let markerHandle;
