@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { ARQ_PROJETOS_BMAD, existe, garantirDir } from './caminhos.js';
+import { configurarBmadV7 } from './bmad-v7.js';
 
 // BMAD 6.x instala em _bmad/ (+ _bmad-output/ e .claude/skills/bmad-*); BMAD 7 só em skills (+ _bmad/ após `bmad setup`)
 const CANDIDATOS_BMAD = ['_bmad'];
@@ -157,18 +158,39 @@ function rodarHerdandoTerminal(comando, args, opts = {}) {
   });
 }
 
-export async function atualizarBmadEmProjeto(dir) {
+// Atualiza o BMAD de um projeto SEM cruzar major: v6 fica em 6.12.4; v7 reinstala os refs fixos + setup headless.
+// `rodar`, `preflight` e `configurar` são injetáveis (testes não tocam rede/npx).
+export async function atualizarBmadEmProjeto(dir, { rodar = rodarHerdandoTerminal, preflight = preflightV7, configurar = configurarBmadV7 } = {}) {
   if (!(await existe(dir))) {
     console.log(`⚠  ${dir}: diretório não existe mais. Pulando.`);
     return false;
   }
-  if (!(await temBmadAqui(dir))) {
+  const info = await detectarBmad(dir);
+  if (!info) {
     console.log(`⚠  ${dir}: BMAD não detectado. Pulando.`);
     return false;
   }
-  console.log(`\n→ Atualizando BMAD em ${dir}...`);
+  if (info.major == null) {
+    console.log(`⚠  ${dir}: instalação do BMAD em estado indeterminado (_bmad/ sem manifest nem skill bmad). Pulando.`);
+    return false;
+  }
+  console.log(`\n→ Atualizando BMAD ${info.major} em ${dir}...`);
   try {
-    await rodarHerdandoTerminal('npx', argvBmadV6('update', dir), { cwd: dir });
+    if (info.major === 7) {
+      const pre = await preflight();
+      if (pre.erro) {
+        console.log(`⚠  ${dir}: ${pre.erro} Pulando.`);
+        return false;
+      }
+      await rodar('npx', argvBmadV7(dir), { cwd: dir });
+      await configurar(dir);
+      if (info.legadoV6) {
+        console.log(`   ⚠ resto do BMAD 6 em ${dir}: rode 'bmad setup' no projeto pra limpar o v6 (no Claude Code, peça ao BMad Agent).`);
+      }
+    } else {
+      await rodar('npx', argvBmadV6('update', dir), { cwd: dir });
+      console.log('   migração opcional: `cbs instalar-bmad --migrar-v7` (dentro do projeto)');
+    }
     console.log(`✓ BMAD atualizado em ${dir}\n`);
     return true;
   } catch (e) {
