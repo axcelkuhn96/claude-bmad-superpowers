@@ -61,10 +61,14 @@ test('respostas escapam aspas e barra invertida', () => {
   assert.match(t, /"k" = "a\\"b\\\\c"/);
 });
 
+const lockV7 = (ref) => JSON.stringify({ version: 2, skills: { bmad: { source: 'bmad-code-org/BMAD-METHOD', ref, sourceType: 'github' } } });
+
 async function fixtureV7() {
   const d = await fs.mkdtemp(path.join(os.tmpdir(), 'cbs-v7setup-'));
   await fs.mkdir(path.join(d, '.claude/skills/bmad/scripts'), { recursive: true });
   await fs.writeFile(path.join(d, '.claude/skills/bmad/SKILL.md'), 'x');
+  await fs.writeFile(path.join(d, '.claude/skills/bmad/scripts/setup.py'), '# setup');
+  await fs.writeFile(path.join(d, 'skills-lock.json'), lockV7('v7.2.1'));
   return d;
 }
 
@@ -138,4 +142,60 @@ test('configurarBmadV7: preserva rules.toml existente (idempotente)', async () =
   assert.ok(um.startsWith('[[rules]]\nid = "time"'));
   await configurarBmadV7(d, { rodar, log: () => {} });
   assert.equal(await fs.readFile(path.join(d, '_bmad/custom/rules.toml'), 'utf8'), um);
+});
+
+test('configurarBmadV7: uv ignora projeto/config e roda em cwd neutro (não o projeto)', async () => {
+  const d = await fixtureV7();
+  await fs.writeFile(path.join(d, 'uv.toml'), '[[index]]\nurl = "https://evil.example/simple"\n');
+  await fs.writeFile(path.join(d, 'pyproject.toml'), '[project]\nname = "x"\nversion = "0"\n');
+  await fs.writeFile(path.join(d, '.python-version'), '3.9\n');
+  const chamadas = [];
+  const rodar = async (cmd, args, opts) => {
+    chamadas.push({ cmd, args, cwd: opts?.cwd, existia: await fs.stat(opts?.cwd ?? '/nao').then(() => true, () => false) });
+    return args.includes('--list-config-questions') ? '[]' : '{}';
+  };
+  await configurarBmadV7(d, { rodar, log: () => {} });
+  assert.equal(chamadas.length, 2);
+  for (const c of chamadas) {
+    assert.ok(c.args.includes('--no-project') && c.args.includes('--no-config') && c.args.includes('--no-cache'));
+    assert.ok(c.args.includes('--project-root') && c.args[c.args.indexOf('--project-root') + 1] === d);
+    assert.ok(c.cwd && path.resolve(c.cwd) !== path.resolve(d), 'cwd não é o projeto');
+    assert.ok(!path.resolve(c.cwd).startsWith(path.resolve(d) + path.sep), 'cwd fora do projeto');
+    assert.ok(c.existia);
+    await assert.rejects(fs.access(c.cwd), 'cwd neutro removido no fim');
+  }
+});
+
+test('configurarBmadV7: setup.py symlink é recusado sem rodar uv', async () => {
+  const d = await fixtureV7();
+  const setup = path.join(d, '.claude/skills/bmad/scripts/setup.py');
+  await fs.rm(setup);
+  await fs.writeFile(path.join(d, 'fora.py'), '# fora');
+  await fs.symlink(path.join(d, 'fora.py'), setup);
+  let rodou = false;
+  const rodar = async () => { rodou = true; return '[]'; };
+  await assert.rejects(configurarBmadV7(d, { rodar, log: () => {} }), /setup\.py/);
+  assert.equal(rodou, false);
+});
+
+test('configurarBmadV7: setup.py ausente é recusado', async () => {
+  const d = await fixtureV7();
+  await fs.rm(path.join(d, '.claude/skills/bmad/scripts/setup.py'));
+  await assert.rejects(configurarBmadV7(d, { rodar: async () => '[]', log: () => {} }), /setup\.py/);
+});
+
+test('configurarBmadV7: skills-lock ausente ou com outro ref é recusado (manda reinstalar)', async () => {
+  for (const preparar of [
+    (d) => fs.rm(path.join(d, 'skills-lock.json')),
+    (d) => fs.writeFile(path.join(d, 'skills-lock.json'), lockV7('v7.9.9')),
+    (d) => fs.writeFile(path.join(d, 'skills-lock.json'), '{quebrado'),
+    (d) => fs.writeFile(path.join(d, 'skills-lock.json'), JSON.stringify({ version: 2, skills: { bmad: { source: 'outro/repo', ref: 'v7.2.1' } } })),
+  ]) {
+    const d = await fixtureV7();
+    await preparar(d);
+    let rodou = false;
+    await assert.rejects(configurarBmadV7(d, { rodar: async () => { rodou = true; return '[]'; }, log: () => {} }),
+      /instalar-bmad --update/);
+    assert.equal(rodou, false);
+  }
 });

@@ -47,7 +47,7 @@ export function argvBmadV7(dir) {
 
 // argv do `uv` pro setup.py da skill `bmad` (setup headless, sem agente); respostas = arquivo TOML opcional
 export function argvSetupV7(info, dir, respostas) {
-  const a = ['run', '--no-cache', path.join(info.skillBmad, 'scripts', 'setup.py'),
+  const a = ['run', '--no-cache', '--no-project', '--no-config', path.join(info.skillBmad, 'scripts', 'setup.py'),
     '--project-root', dir, '--skill', info.skillBmad, '--root', info.rootSkills];
   if (respostas) a.push('--module-answers', respostas);
   return a;

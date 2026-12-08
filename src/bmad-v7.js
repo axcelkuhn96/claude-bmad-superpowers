@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { argvSetupV7, detectarBmad } from './bmad.js';
+import { argvSetupV7, detectarBmad, BMAD_V7_REF } from './bmad.js';
 
 const ID_AGENTES = 'cbs-idioma-ptbr-agentes';
 const ID_WORKFLOWS = 'cbs-idioma-ptbr-workflows';
@@ -83,13 +83,47 @@ function parseJson(txt, rotulo) {
   }
 }
 
+const MSG_REINSTALAR = 'rode `cbs instalar-bmad --update` pra reinstalar o BMAD 7 fixado';
+
+// Só executa o setup.py que o instalador fixado escreveu: skills-lock.json do projeto aponta BMAD-METHOD@BMAD_V7_REF,
+// e <skillBmad>/scripts/setup.py é arquivo regular (não symlink) dentro da raiz de skills do projeto.
+async function verificarSetupV7(info, dir) {
+  let lock;
+  try { lock = JSON.parse(await fs.readFile(path.join(dir, 'skills-lock.json'), 'utf8')); } catch { lock = null; }
+  const entrada = lock?.skills?.bmad;
+  if (!entrada || !/BMAD-METHOD$/.test(String(entrada.source ?? '')) || entrada.ref !== BMAD_V7_REF) {
+    throw new Error(`setup do BMAD 7: skills-lock.json ausente ou sem BMAD-METHOD@${BMAD_V7_REF}; ${MSG_REINSTALAR}`);
+  }
+  const setup = path.join(info.skillBmad, 'scripts', 'setup.py');
+  const st = await fs.lstat(setup).catch(() => null);
+  if (!st || !st.isFile() || st.isSymbolicLink()) {
+    throw new Error(`setup do BMAD 7: ${setup} ausente ou não é arquivo regular (symlink recusado); ${MSG_REINSTALAR}`);
+  }
+  const raiz = await fs.realpath(path.join(dir));
+  const skills = await fs.realpath(info.rootSkills);
+  const real = await fs.realpath(setup);
+  if (!skills.startsWith(raiz + path.sep) || !real.startsWith(skills + path.sep)) {
+    throw new Error(`setup do BMAD 7: setup.py fora da raiz de skills do projeto; ${MSG_REINSTALAR}`);
+  }
+}
+
 // Roda o setup do BMAD 7 sem agente e grava o idioma pt-BR.
 // NOTA: o BMAD, conduzido por agente, perguntaria cada configuração; aqui o CBS ACEITA OS DEFAULTS
 // em nome do usuário (e mostra o que gravou, com o caminho pra mudar depois).
 export async function configurarBmadV7(dir, { rodar = rodarCapturando, log = console.log } = {}) {
   const info = await detectarBmad(dir);
   if (!info || info.major !== 7) throw new Error(`setup do BMAD 7: ${dir} não tem BMAD 7 instalado`);
-  const exec = (args) => rodar('uv', args, { cwd: dir });
+  await verificarSetupV7(info, dir);
+  // cwd neutro e privado: pyproject.toml/uv.toml/.python-version do projeto não influenciam o uv (+ --no-project/--no-config)
+  const cwdNeutro = await fs.mkdtemp(path.join(os.tmpdir(), 'cbs-uv-'));
+  try {
+    return await executarSetupV7(dir, info, (args) => rodar('uv', args, { cwd: cwdNeutro }), log);
+  } finally {
+    await fs.rm(cwdNeutro, { recursive: true, force: true });
+  }
+}
+
+async function executarSetupV7(dir, info, exec, log) {
 
   const perguntas = parseJson(await exec([...argvSetupV7(info, dir), '--list-config-questions']), '--list-config-questions');
   const respostas = respostasPadrao(perguntas);
