@@ -33,6 +33,13 @@ const quotedV2Source = (text, metadata, sourceSha256) => {
     createHash('sha256').update(source).digest('hex') === sourceSha256;
 };
 
+// Sonda de saúde do outbox (cbs memoria status/check e status do MCP): null = íntegro ou ausente
+export async function probeOutbox(stateDir) {
+  if (!await fs.stat(path.join(stateDir, 'outbox')).then(() => true, () => false)) return null;
+  try { await createOutbox(stateDir).cursor('claude', 'cbs-status-probe'); return null; }
+  catch (error) { return error?.message ?? String(error); }
+}
+
 export function createOutbox(stateDir, options = {}) {
   if (typeof stateDir !== 'string' || !path.isAbsolute(stateDir)) throw new Error('invalid_state_dir');
   const maxBytes = options.maxBytes ?? DEFAULT_MAX;

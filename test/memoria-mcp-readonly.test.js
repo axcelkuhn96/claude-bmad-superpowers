@@ -298,3 +298,32 @@ test('get binds UUID and source, pages only the selected project result', async 
   assert.equal((await mcp.call('get', { memory_id: id, source: 'curated', projectRoot: '/other' })).reason, 'invalid_arguments');
   await mcp.close();
 });
+
+test('read-only MCP status roda a mesma sonda do outbox que o cbs memoria status', async t => {
+  const f = await fixture(t);
+  const novo = () => createReadonlyMcp({ cwd: f.root, cli: 'claude', stateRoot: f.stateRoot,
+    verifyNative: async () => ({ kind: 'verified' }), owner: async () => ({ ownerId: 'axcel-local' }),
+    autoPublish: async () => null });
+  const outbox = path.join(f.resolution.stateDir, 'outbox');
+  // sem <stateDir>/outbox: sem sonda e sem o campo
+  let mcp = novo();
+  assert.equal((await mcp.call('status')).outbox, undefined);
+  assert.equal((await mcp.call('status')).kind, 'ready');
+  await mcp.close();
+  // outbox inseguro (0775): a sonda falha e o status não é ready
+  await fs.mkdir(outbox, { mode: 0o775 });
+  await fs.chmod(outbox, 0o775);
+  mcp = novo();
+  const falho = await mcp.call('status');
+  assert.notEqual(falho.kind, 'ready');
+  assert.equal(falho.outbox, 'failed');
+  assert.equal(falho.outboxError, 'unsafe_outbox_dir');
+  await mcp.close();
+  // outbox íntegro (0700): ready com outbox "ok"
+  await fs.chmod(outbox, 0o700);
+  mcp = novo();
+  const ok = await mcp.call('status');
+  assert.equal(ok.kind, 'ready');
+  assert.equal(ok.outbox, 'ok');
+  await mcp.close();
+});
