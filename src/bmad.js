@@ -11,8 +11,8 @@ export const BMAD_V6_PKG = 'bmad-method@6.12.4';
 export const IDIOMA_BMAD = 'pt-BR';
 
 // argv do npx pro instalador v6 (sempre com versão fixa: sem versão o npx resolve a 7.x)
-// 'install' = máximo não-interativo; `actionFlag` permite reinstalar sobre existente (--action update)
-export function argvBmadV6(acao, dir, actionFlag = acao) {
+// 'install' = máximo não-interativo
+export function argvBmadV6(acao, dir) {
   if (acao === 'uninstall') return ['--yes', BMAD_V6_PKG, 'uninstall', '--directory', dir, '--yes'];
   if (acao === 'update') {
     return ['--yes', BMAD_V6_PKG, 'install', '--action', 'update', '--directory', dir, '--tools', 'claude-code', '--yes'];
@@ -20,7 +20,7 @@ export function argvBmadV6(acao, dir, actionFlag = acao) {
   return [
     '--yes', BMAD_V6_PKG, 'install',
     '--directory', dir,
-    '--action', actionFlag,
+    '--action', 'install',
     '--tools', 'claude-code',
     '--modules', 'bmm,core',
     '--communication-language', IDIOMA_BMAD,

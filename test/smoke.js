@@ -589,6 +589,17 @@ test('instalar-bmad --force sem TTY e sem -y aborta sem apagar nada', async () =
   assert.ok(await existe(path.join(proj, '.claude', 'skills', 'bmad-prd')));
 });
 
+test('instalar-bmad --force em projeto BMAD 7 recusa e não apaga nada', async () => {
+  const proj = path.join(homeTmp, 'proj-bmad7');
+  await fs.mkdir(path.join(proj, '.claude', 'skills', 'bmad'), { recursive: true });
+  await fs.writeFile(path.join(proj, '.claude', 'skills', 'bmad', 'SKILL.md'), 'x', 'utf8');
+
+  const { code, out } = cli(['instalar-bmad', '--force', '-y'], { cwd: proj });
+  assert.equal(code, 1, out);
+  assert.match(out, /BMAD 7 não tem uninstall/);
+  assert.ok(await existe(path.join(proj, '.claude', 'skills', 'bmad', 'SKILL.md')));
+});
+
 test('status lê a versão do BMAD do manifest de um projeto registrado', async () => {
   const proj = path.join(homeTmp, 'proj-bmad');
   const reg = path.join(claude, 'cbs-overrides', '.projetos-bmad');
