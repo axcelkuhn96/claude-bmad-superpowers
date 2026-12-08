@@ -106,7 +106,7 @@ async function copiarArvore(origemBase, destinoBase, versao) {
   }
 }
 
-export async function instalar(args = []) {
+export async function instalar(args = [], { instalarBmad: instalarBmadFn = instalarBmad } = {}) {
   console.log('🚀 claude-bmad-superpowers — instalando...\n');
 
   const versao = await lerVersaoPacote();
@@ -217,6 +217,7 @@ Convenção: se você criar um arquivo aqui com o mesmo caminho relativo de um a
   }
 
   // ━━━ Etapa 3: BMAD no diretório atual ━━━
+  let falhouBmad = false;
   if (!pularBmad) {
     const cwd = process.cwd();
     const jaTem = await temBmadAqui(cwd);
@@ -226,10 +227,16 @@ Convenção: se você criar um arquivo aqui com o mesmo caminho relativo de um a
       console.log('  Pra atualizar: npx claude-bmad-superpowers atualizar --auto-bmad\n');
     } else {
       console.log('BMAD é per-project (escreve em _bmad/, _bmad-output/ e nas skills bmad-* do projeto; v7 por padrão, --v6 pra manter a 6.12)');
-      console.log('O instalador é interativo — responda as perguntas conforme aparecerem.\n');
+      console.log('');
       try {
-        await instalarBmad([]);
+        const exitAntes = process.exitCode;
+        process.exitCode = undefined;
+        await instalarBmadFn([]);
+        if (process.exitCode === 1) falhouBmad = true;
+        else process.exitCode = exitAntes;
       } catch (e) {
+        falhouBmad = true;
+        process.exitCode = 1;
         console.log(`⚠  Erro ao instalar BMAD: ${e.message}`);
         console.log('   Você pode rodar depois:  npx claude-bmad-superpowers instalar-bmad\n');
       }
@@ -237,6 +244,14 @@ Convenção: se você criar um arquivo aqui com o mesmo caminho relativo de um a
   } else {
     console.log('(BMAD pulado por --apenas-global / --skip-bmad)');
     console.log('Pra instalar BMAD num projeto depois:  cd <projeto> && npx claude-bmad-superpowers instalar-bmad\n');
+  }
+
+  if (falhouBmad) {
+    console.error('✗ Instalação do BMAD falhou (causa na saída acima; ex.: Node < 22 ou uv ausente pro BMAD 7).');
+    console.error('  Skills, commands e hooks do CBS foram instalados, mas a instalação NÃO está concluída.');
+    console.error('  Saídas: instale o uv / Node 22 e rode `npx claude-bmad-superpowers instalar-bmad`,');
+    console.error('  ou use o BMAD 6 com `npx claude-bmad-superpowers instalar-bmad --v6`.');
+    return;
   }
 
   // mensagem final
