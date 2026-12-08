@@ -50,3 +50,28 @@ test('dispatch.md: todo cabeçalho de task casa o contrato do task-brief 7.0.2',
   assert.ok(linhas.length >= 1);
   for (const l of linhas) assert.match(l, /^### Task \S+:/);
 });
+
+const DOCS = [
+  'base/skills/refinador-de-prompt/SKILL.md', 'base/commands/instalar-bmad.md',
+  'base/commands/atualizar.md', 'README.md', 'INSTALL.md',
+];
+
+test('docs: sem flags/argv v6 nem uninstall sem @6', () => {
+  for (const f of DOCS) {
+    const s = ler(f);
+    assert.ok(!s.includes('--communication-language'), `${f}: --communication-language`);
+    assert.ok(!s.includes('--modules bmm,core'), `${f}: --modules bmm,core`);
+    assert.ok(!/bmad-method uninstall/.test(s), `${f}: uninstall sem @6`);
+    if (f !== 'README.md') assert.ok(!s.includes('bmad-create-epics-and-stories'), `${f}: bmad-create-epics-and-stories`);
+  }
+  const r = ler('README.md');
+  const i = r.indexOf('bmad-create-epics-and-stories');
+  const leg = r.indexOf('Legado v6');
+  assert.ok(leg !== -1 && r.indexOf('bmad-create-epics-and-stories') > leg, 'README só cita bmad-create-epics-and-stories após a seção Legado v6');
+});
+
+test('INSTALL.md cita Node 22 e uv; atualizar.md cita a chave canônica', () => {
+  const i = ler('INSTALL.md');
+  assert.ok(i.includes('Node 22') && i.includes('uv'));
+  assert.ok(ler('base/commands/atualizar.md').includes('superpowers@claude-plugins-official'));
+});

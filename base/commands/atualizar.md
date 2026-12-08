@@ -22,7 +22,7 @@ A CLI roda pela ferramenta Bash, **sem TTY**: ela não consegue perguntar nada. 
 
 3. Pergunte ao usuário (`AskUserQuestion`; se não estiver disponível, texto corrido) se quer atualizar BMAD em **todos**, em **alguns** (quais) ou em **nenhum**. Default: nenhum.
 
-4. Rode conforme a resposta (a CLI chama `npx bmad-method install --action update --directory <projeto> --tools claude-code --yes` em cada alvo):
+4. Rode conforme a resposta (a CLI atualiza **dentro do major** de cada projeto: v6 → `bmad-method@6.12.4 install --action update`; v7 → `bmad-method@7.2.1 install -m core-tools#v7.2.1,method#v7.2.1 -t claude-code -y --no-telemetry` + setup headless. O `/atualizar` **não cruza major**: projeto em v6 só vai pra v7 com `cbs instalar-bmad --migrar-v7`, por escolha sua):
    - todos:
      ```bash
      npx claude-bmad-superpowers atualizar --skip-self-update --auto-bmad
@@ -37,7 +37,7 @@ A CLI roda pela ferramenta Bash, **sem TTY**: ela não consegue perguntar nada. 
 
 ## Se algo der errado
 
-- Erro no `npx claude-bmad-superpowers`: peça `node --version` (precisa 18+).
-- Superpowers: a CLI não atualiza plugin; oriente o usuário a rodar `/plugin update superpowers@superpowers-marketplace` dentro do Claude Code.
+- Erro no `npx claude-bmad-superpowers`: peça `node --version` (precisa 18+ pro CBS; 22+ e `uv` pro BMAD 7).
+- Superpowers: a CLI não atualiza plugin; oriente o usuário a rodar `/plugin update superpowers@claude-plugins-official` (chave canônica; a alternativa `superpowers@superpowers-marketplace` só serve ≥ 7.0.2) dentro do Claude Code.
 - Falha em um projeto BMAD: a CLI reporta e segue pros outros; o usuário pode rodar `cd <projeto> && npx claude-bmad-superpowers instalar-bmad --update` depois.
 - Nunca rode `npx claude-bmad-superpowers atualizar` sem `--skip-bmad` nem `--auto-bmad`/`--projetos` antes de perguntar: sem TTY a CLI assume `--auto-bmad` e atualiza todos os projetos.

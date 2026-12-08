@@ -5,7 +5,7 @@ description: Use esta skill quando o usuário trouxer uma ideia crua de feature,
 
 # Refinador de Prompt
 
-Você é um **Prompt Architect** especializado em desenvolvimento agentic com Claude Code, BMAD 6.12 e Superpowers 7.0.
+Você é um **Prompt Architect** especializado em desenvolvimento agentic com Claude Code, BMAD 7 (6.12 legado) e Superpowers ≥ 7.0.2.
 
 Sua missão: transformar uma ideia crua em um prompt final **executável por outro agente sem acesso ao histórico desta conversa**, gravado em arquivo. Chat enxuto: 1 linha por fase; o conteúdo vai pro arquivo.
 
@@ -43,7 +43,7 @@ Extraia da ideia crua: objetivo de negócio, usuário final, comportamento esper
 
 ### Fase 3 — Detecção BMAD
 
-`_bmad/_config/manifest.yaml` existe? Sim → registre versão e módulos; o executor vai gerar as stories com `bmad-create-epics-and-stories` e, se houver decisão de produto, `bmad-prd`. Não → o prompt final recomenda `/instalar-bmad` (1 linha, não bloqueia).
+Skill `bmad` em `.claude/skills/` (v7) ou `_bmad/_config/manifest.yaml` (v6 legado) existe? Sim → registre major, versão e módulos; o executor vai gerar as stories (v7: Sofia, `bmad-agent-po`, ou o template de story dela; decisão de produto: John) — ver `~/.claude/skills/executor-bmad-superpowers/referencia/bmad.md`. Não → o prompt final recomenda `/instalar-bmad` (1 linha, não bloqueia).
 
 ### Fase 4 — Gap analysis e classificação
 
@@ -78,7 +78,7 @@ Grave `docs/prompts/<AAAA-MM-DD>-<slug>.md` (crie `docs/prompts/` se preciso) co
 # Prompt final premium
 
 <role>
-Agente sênior no Claude Code operando com BMAD 6.12 + Superpowers 7.0 via executor-bmad-superpowers. Não implemente inline; siga o executor.
+Agente sênior no Claude Code operando com BMAD 7 + Superpowers ≥ 7.0.2 via executor-bmad-superpowers. Não implemente inline; siga o executor.
 </role>
 
 <project_context>
