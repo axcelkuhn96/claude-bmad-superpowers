@@ -106,3 +106,19 @@ test('domínio database carrega a skill dba (opcional na instalação)', () => {
   assert.match(r, /domínio `database`[^\n]*skill `dba`/);
   for (const t of [db, d, r]) assert.match(t, /não existir na instalação|ausente/);
 });
+
+test('paralelo.md: reconciliação com o SDD, review único, ledger único e retomada', () => {
+  const s = ler(`${EXEC}/referencia/paralelo.md`);
+  for (const t of ['único controlador', 'sem subagentes-controladores', 'Nunca 2 implementers no mesmo worktree', 'git worktree add -b feat/<slug>-<trilha>',
+    'um** review por trilha', 'exatamente **um** review final', 'único** ledger', '.superpowers/sdd/<plano>/progress.md', 'integrada e não limpa', 'primeira task sem `complete`']) {
+    assert.ok(s.includes(t), `paralelo.md deve citar ${t}`);
+  }
+  const k = ler(`${EXEC}/SKILL.md`);
+  assert.ok(k.includes('único controlador') && k.includes('modo sequencial; no paralelo'));
+  assert.ok(Buffer.byteLength(k) < 20_000);
+});
+
+test('dispatch.md: task reviewer de task database lê a skill dba por caminho', () => {
+  const l = ler(`${EXEC}/referencia/dispatch.md`).split('\n').find((x) => x.startsWith('| task reviewer'));
+  assert.match(l, /database[^|]*dba\/SKILL\.md[^|]*ausente/);
+});

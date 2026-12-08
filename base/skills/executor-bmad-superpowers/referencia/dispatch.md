@@ -57,7 +57,7 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 | Papel SDD | Papel `models.yml` | Conteúdo do prompt |
 |---|---|---|
 | implementer | `implementer_backend`; `implementer_frontend` se domínio `frontend`; `refactor` se task de refatoração; `architect` nos fix rounds 4–5 | 1 linha de contexto; caminho do brief ("leia primeiro — são seus requisitos"); interfaces de tasks anteriores; caminho do report; Global Constraints (§1). Domínio `frontend`: "antes de codar, leia o roteador `frontend.md` e invoque a skill que ele indicar". |
-| task reviewer | `reviewer` (read-only) | caminhos do brief, do report e do review-package; Global Constraints (§1) — a lente `seguranca` já está nelas quando aplicável |
+| task reviewer | `reviewer` (read-only) | caminhos do brief, do report e do review-package; Global Constraints (§1) — a lente `seguranca` já está nelas quando aplicável; task com domínio `database`: também `~/.claude/skills/dba/SKILL.md` **por caminho** (ausente → siga sem ela e anote `skill dba ausente`) |
 | re-reviewer | `reviewer` (read-only) | findings abertos, brief, report, diff do fix |
 | reviewer final | `final_reviewer` (read-only) | review-package da branch; linhas `minor (deferred)` e `parked` do ledger; Global Constraints (§1) com a lente `cobertura-de-testes` (+ `seguranca` se alguma task foi backend) — **passadas por você** |
 | fix wave do review final | `refactor` | lista completa de findings, review-package, report path |

@@ -2,6 +2,10 @@
 
 O SDD despacha 1 implementer por vez. Para tasks independentes o executor agrupa as tasks em **trilhas**, cada uma num **worktree** próprio, e integra no fim.
 
+## 0. Reconciliação com o SDD
+
+A regra do SDD ("nunca 2 implementers em paralelo") existe para não haver 2 implementers na mesma árvore; worktrees separados a removem. **O executor (contexto principal) é o único controlador de todas as trilhas** — sem subagentes-controladores (subagent não dispara subagent). Para cada trilha ele roda o laço do SDD (brief → implementer → review → fix loop); implementers de trilhas **diferentes** rodam simultâneos, cada um no seu worktree. **Nunca 2 implementers no mesmo worktree.** O worktree é criado pelo executor (`git worktree add -b feat/<slug>-<trilha> ~/.local/state/cbs/worktrees/<slug>-<trilha> <base>`); a proibição de `using-git-worktrees` do modo sequencial não vale aqui.
+
 ## 1. Quando
 
 Depois do gate do plano (Fase 4), se o plano tem ≥ 2 tasks independentes. Padrão ligado (`paralelo=4`). `paralelo=off` volta ao SDD sequencial puro (sem worktree); `paralelo=N` limita as trilhas simultâneas (limite padrão 4). A matriz dando 1 trilha só → sequencial normal, sem worktree.
@@ -16,7 +20,7 @@ Trilha = cadeia ordenada de tasks, com branch `feat/<slug>-<trilha>` e worktree 
 
 ## 4. Review por trilha
 
-Um reviewer (`reviewer` do `models.yml`) por trilha, ao fim dela: pacote de diff base..head da trilha, briefs e reports da trilha. O fix loop do SDD (até 5 rodadas) roda dentro da trilha.
+Modelo único: **um** review por trilha, ao fim dela (veredito por task), no lugar do task review do SDD; pacote de diff base..head da trilha, briefs e reports da trilha. Fix loop de até 5 rodadas por trilha. O review final do SDD **não** roda por trilha: há exatamente **um** review final, na branch integrada (§5).
 
 ## 5. Integração
 
@@ -24,11 +28,11 @@ Merge **sequencial** das trilhas na branch principal do plano (a trilha com mais
 
 ## 6. Ledger e retomada
 
-Linhas `Trilha <nome>: tasks <lista> — worktree <path> — status`. Após compactação, trilha com todas as tasks `complete` não é redespachada.
+Um **único** ledger, no workspace do plano do worktree principal (`.superpowers/sdd/<plano>/progress.md`); briefs e reports também moram lá (implementers recebem caminhos absolutos). Linhas `Trilha <nome>: tasks <lista> — worktree <path> — status`. Retomada após compactação: trilha completa, integrada e limpa → pule; completa e não integrada → faça o merge; integrada e não limpa → rode a limpeza (§8); parcial → retome na primeira task sem `complete`, conferindo `git log` no worktree da trilha.
 
-## 7. Invocação do SDD
+## 7. Execução
 
-Com ≥ 2 trilhas, invoque o SDD **por trilha** (subconjunto de tasks + worktree), em paralelo, com as mesmas regras de `SKILL.md` (Model Selection, "Pare antes do `### Finish`").
+Com ≥ 2 trilhas, rode o laço do SDD por trilha (subconjunto de tasks + worktree) conforme §0, com as mesmas regras de `SKILL.md` (Model Selection, "Pare antes do `### Finish`").
 
 ## 8. Limpeza obrigatória (regra dura)
 
