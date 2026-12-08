@@ -989,7 +989,7 @@ try {
   }
 });
 
-test('persistent marker rejects replacement or disappearance of the kernel inode', async t => {
+test('persistent marker rejects disappearance of the kernel inode and self-heals after its replacement', async t => {
   const dir = await temp(); t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const outbox = createOutbox(dir);
   await outbox.usage();
@@ -1004,8 +1004,9 @@ test('persistent marker rejects replacement or disappearance of the kernel inode
   assert.equal((await fs.readFile(marker, 'utf8')), markerBefore);
   assert.equal((await fs.readdir(root)).includes('.kernel-lock'), false);
   await fs.writeFile(kernel, '', { mode: 0o600 });
-  await assert.rejects(createOutbox(dir).usage(), /outbox_lock_identity_changed/);
-  assert.equal((await fs.readFile(marker, 'utf8')), markerBefore);
+  await createOutbox(dir).usage();
+  const replaced = await fs.stat(kernel);
+  assert.equal((await fs.readFile(marker, 'utf8')), `cbs-kernel-lock-v1 ${replaced.dev}:${replaced.ino}\n`);
 });
 
 test('flock spawn error, nonzero exit and hung child close descriptors without mutation', async t => {

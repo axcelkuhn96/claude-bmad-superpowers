@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { spawn } from 'node:child_process';
@@ -10,6 +11,7 @@ import { registerOwner, configureExtractor, localDevice, readOwner, readExtracto
   configureExtractionSchedule } from './policy.mjs';
 import { authorizeCurrentDestination } from './setup.mjs';
 import { indexTextProject } from './provision.mjs';
+import { createOutbox } from './outbox.mjs';
 import { administrativeSession, assertWriter } from './authority.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +29,11 @@ No Windows: cbs memoria enroll --tool claude|codex|python --executable caminho.e
 Avaliar é offline: cbs memoria avaliar --outputs arquivo.json [--corpus arquivo.json] [--split dev|holdout|all].
 No automático por conversa, --max-calls vale por sessão/dia UTC; o histórico de chamadas é preservado.
 `;
+async function probeOutbox(stateDir) {
+  if (!await fs.stat(path.join(stateDir, 'outbox')).then(() => true, () => false)) return null;
+  try { await createOutbox(stateDir).cursor('claude', 'cbs-status-probe'); return null; }
+  catch (error) { return error?.message ?? String(error); }
+}
 const value = (args, flag) => args.includes(flag) ? args[args.indexOf(flag) + 1] : null;
 // Same rule as policy.mjs, checked before asking: an invalid owner used to fail only after
 // the operator had typed the project ID.
@@ -150,6 +157,7 @@ export async function main(args = []) {
       value(rest, '--profile'));
     const extractor = await readExtractor(resolution);
     const autoPublishConsent = await readAutoPublish(resolution);
+    const outboxError = await probeOutbox(resolution.stateDir);
     process.stdout.write(JSON.stringify({ projectId: resolution.projectId,
       collection: resolution.destination.collection, trusted,
       owner: owner?.ownerId ?? autoPublishConsent?.ownerId ?? null,
@@ -158,9 +166,11 @@ export async function main(args = []) {
       extractionMode: extractor?.mode ?? (extractor?.route ? 'prompt' : null),
       conversationTurns: extractor?.conversationTurns ?? null,
       autoPublish: trusted && autoPublishConsent !== null,
+      outbox: outboxError ? 'failed' : 'ok', ...(outboxError ? { outboxError } : {}),
       release: process.platform === 'linux' ? 'linux_experimental'
         : process.platform === 'win32' ? 'windows_experimental' : 'blocked' }) + '\n');
-    return 0;
+    if (outboxError) process.stderr.write(`blocked: outbox_failed: ${outboxError}\n`);
+    return outboxError ? 1 : 0;
   }
   if (action === 'writer-device') {
     const device = await localDevice(resolution.stateDir);
