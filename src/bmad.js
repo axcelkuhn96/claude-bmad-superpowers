@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { ARQ_PROJETOS_BMAD, existe, garantirDir } from './caminhos.js';
 
-// BMAD 6.x instala em _bmad/ (+ _bmad-output/ e .claude/skills/bmad-*)
+// BMAD 6.x instala em _bmad/ (+ _bmad-output/ e .claude/skills/bmad-*); BMAD 7 só em skills (+ _bmad/ após `bmad setup`)
 const CANDIDATOS_BMAD = ['_bmad'];
 export const BMAD_V6_PKG = 'bmad-method@6.12.4';
 // idioma dos agentes e dos documentos gerados pelo BMAD (default do BMAD é English)
@@ -31,16 +31,22 @@ export function argvBmadV6(acao, dir, actionFlag = acao) {
 
 export const ARQ_MANIFEST_BMAD = path.join('_bmad', '_config', 'manifest.yaml');
 
-export async function temBmadAqui(dir) {
-  for (const c of CANDIDATOS_BMAD) {
-    const p = path.join(dir, c);
-    if (await existe(p)) return p;
+// pastas onde o skills CLI do BMAD 7 pode gravar as skills (rootSkills)
+const RAIZES_SKILLS_V7 = [path.join('.claude', 'skills'), path.join('.agents', 'skills')];
+
+// versão do BMAD 7 (`[bmod] version = "x"` em bmod.toml da skill bmod-method)
+export async function lerVersaoBmod(arq) {
+  try {
+    const txt = await fs.readFile(arq, 'utf8');
+    const m = txt.match(/^\[bmod\][\s\S]*?^version\s*=\s*"([^"]+)"/m);
+    return m ? m[1] : null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
-// versão do BMAD instalado em `dir` (lê installation.version do manifest; sem dependência de yaml)
-export async function versaoBmadEm(dir) {
+// versão do BMAD 6 (installation.version do manifest; sem dependência de yaml)
+async function lerVersaoManifestV6(dir) {
   try {
     const txt = await fs.readFile(path.join(dir, ARQ_MANIFEST_BMAD), 'utf8');
     const m = txt.match(/^installation:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*["']?([^"'\s]+)/m);
@@ -48,6 +54,45 @@ export async function versaoBmadEm(dir) {
   } catch {
     return null;
   }
+}
+
+// detecta BMAD 6 ou 7 em `dir`:
+//   v7 → { major: 7, versao, skillBmad, rootSkills, setupFeito, legadoV6 }
+//   v6 → { major: 6, versao }; `_bmad/` sem marcador → { major: null }; nada → null
+// v7 = skill `bmad` em .claude/skills (ou .agents/skills); v7 pode coexistir com resto de v6 (legadoV6)
+export async function detectarBmad(dir) {
+  const temManifestV6 = await existe(path.join(dir, ARQ_MANIFEST_BMAD));
+  for (const raiz of RAIZES_SKILLS_V7) {
+    const rootSkills = path.join(dir, raiz);
+    const skillBmad = path.join(rootSkills, 'bmad');
+    if (!(await existe(path.join(skillBmad, 'SKILL.md')))) continue;
+    return {
+      major: 7,
+      versao: await lerVersaoBmod(path.join(rootSkills, 'bmod-method', 'bmod.toml')),
+      skillBmad,
+      rootSkills,
+      setupFeito: await existe(path.join(dir, '_bmad', 'scripts', 'render_skill.py')),
+      legadoV6: temManifestV6,
+    };
+  }
+  if (temManifestV6) return { major: 6, versao: await lerVersaoManifestV6(dir) };
+  if (await existe(path.join(dir, '_bmad'))) return { major: null };
+  return null;
+}
+
+// caminho que indica BMAD no projeto: `_bmad/` ou, num v7 sem setup, a pasta da skill `bmad`
+export async function temBmadAqui(dir) {
+  for (const c of CANDIDATOS_BMAD) {
+    const p = path.join(dir, c);
+    if (await existe(p)) return p;
+  }
+  const info = await detectarBmad(dir);
+  return info?.skillBmad ?? null;
+}
+
+// versão do BMAD instalado em `dir` (6 ou 7)
+export async function versaoBmadEm(dir) {
+  return (await detectarBmad(dir))?.versao ?? null;
 }
 
 export async function listarProjetosBmad() {
