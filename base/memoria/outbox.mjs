@@ -33,11 +33,43 @@ const quotedV2Source = (text, metadata, sourceSha256) => {
     createHash('sha256').update(source).digest('hex') === sourceSha256;
 };
 
-// Sonda de saúde do outbox (cbs memoria status/check e status do MCP): null = íntegro ou ausente
+// Sonda MUTANTE de saúde do outbox (só `cbs memoria check`, o diagnóstico/reparo explícito; pode curar marcador stale): null = íntegro ou ausente
 export async function probeOutbox(stateDir) {
   if (!await fs.stat(path.join(stateDir, 'outbox')).then(() => true, () => false)) return null;
   try { await createOutbox(stateDir).cursor('claude', 'cbs-status-probe'); return null; }
   catch (error) { return error?.message ?? String(error); }
+}
+
+// Inspeção SOMENTE-LEITURA do outbox (status do MCP read-only e `cbs memoria status`): só lstat/readFile,
+// sem adquirir o lock, sem rename/unlink/mkdir. { ok: true } ou { error } (outbox ausente: { ok: true, absent: true })
+export async function inspectOutbox(stateDir) {
+  if (typeof stateDir !== 'string' || !path.isAbsolute(stateDir)) return { error: 'invalid_state_dir' };
+  const root = path.join(stateDir, 'outbox');
+  const missing = error => error?.code === 'ENOENT';
+  let st;
+  try { st = await fs.lstat(root); }
+  catch (error) { if (missing(error)) return { ok: true, absent: true }; return { error: error?.message ?? String(error) }; }
+  if (process.platform === 'win32') return { ok: true };
+  if (!process.getuid) return { error: 'native_windows_unproved' };
+  if (!st.isDirectory() || st.uid !== process.getuid() || (st.mode & 0o077)) return { error: 'unsafe_outbox_dir' };
+  let kernel = null;
+  let marker = null;
+  try { kernel = await fs.lstat(path.join(root, '.kernel-lock')); }
+  catch (error) { if (!missing(error)) return { error: error?.message ?? String(error) }; }
+  let legacy = null;
+  try { legacy = await fs.lstat(path.join(root, 'lock')); }
+  catch (error) { if (!missing(error)) return { error: error?.message ?? String(error) }; }
+  if (!kernel && !legacy) return { ok: true };
+  if (!kernel) return { error: 'outbox_lock_missing' };
+  if (!kernel.isFile() || kernel.isSymbolicLink() || kernel.uid !== process.getuid() ||
+      kernel.nlink !== 1 || (kernel.mode & 0o777) !== 0o600) return { error: 'outbox_lock_identity_changed' };
+  if (!legacy) return { ok: true };
+  if (!legacy.isFile() || legacy.isSymbolicLink() || legacy.uid !== process.getuid() ||
+      legacy.nlink !== 1 || (legacy.mode & 0o777) !== 0o600 || legacy.size >= 128) return { error: 'outbox_legacy_lock' };
+  try { marker = await fs.readFile(path.join(root, 'lock'), 'utf8'); }
+  catch (error) { return { error: error?.message ?? String(error) }; }
+  if (marker === `cbs-kernel-lock-v1 ${kernel.dev}:${kernel.ino}\n`) return { ok: true };
+  return { error: /^cbs-kernel-lock-v1 \d+:\d+\n$/.test(marker) ? 'outbox_lock_stale' : 'outbox_legacy_lock' };
 }
 
 export function createOutbox(stateDir, options = {}) {

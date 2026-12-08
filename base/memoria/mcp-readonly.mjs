@@ -19,7 +19,7 @@ import { requestBroker } from './broker.mjs';
 import { runtimePython, verifyRuntimeArtifacts } from './runtime.mjs';
 import { createBrokerWorker } from './broker-worker.mjs';
 import { serveMcp } from './mcp.mjs';
-import { probeOutbox } from './outbox.mjs';
+import { inspectOutbox } from './outbox.mjs';
 import { containsSecret } from './candidates.mjs';
 import { createExplicitMcpRequest, createExplicitMcpDeleteRequest,
   ackExplicitMcpRequest } from './mcp-request-proof.mjs';
@@ -252,9 +252,14 @@ export function createReadonlyMcp({ cwd = process.cwd(), cli, stateRoot,
     try { ready = await check(); } catch { return blocked('project_unavailable'); }
     if (ready.kind !== 'ready') return ready;
     if (name === 'status') {
-      const outboxError = await probeOutbox(ready.resolution.stateDir);
-      if (outboxError) return { kind: 'unavailable', reason: 'outbox_failed', outbox: 'failed', outboxError };
-      const outbox = await fs.stat(path.join(ready.resolution.stateDir, 'outbox')).then(() => ({ outbox: 'ok' }), () => ({}));
+      let outbox;
+      const inspected = await inspectOutbox(ready.resolution.stateDir);
+      if (inspected.error === 'outbox_lock_stale') {
+        // somente-leitura: reporta, não cura (a próxima captura ou `cbs memoria check` corrige)
+        outbox = { outbox: 'stale', outboxHint: 'será corrigido na próxima captura ou rode `cbs memoria check`' };
+      } else if (inspected.error) {
+        return { kind: 'unavailable', reason: 'outbox_failed', outbox: 'failed', outboxError: inspected.error };
+      } else outbox = inspected.absent ? {} : { outbox: 'ok' };
       let automaticWriteConfigured = false;
       try {
         const consent = await autoPublish(ready.resolution);

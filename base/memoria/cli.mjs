@@ -10,12 +10,12 @@ import { registerOwner, configureExtractor, localDevice, readOwner, readExtracto
   configureExtractionSchedule } from './policy.mjs';
 import { authorizeCurrentDestination } from './setup.mjs';
 import { indexTextProject } from './provision.mjs';
-import { probeOutbox } from './outbox.mjs';
+import { probeOutbox, inspectOutbox } from './outbox.mjs';
 import { administrativeSession, assertWriter } from './authority.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const help = `Uso: cbs memoria <ação> [opções]
-Ações: avaliar, status, check, indexar-texto, exportar, historico, provision, activate, launch, review-correct, deactivate,
+Ações: avaliar, status (somente-leitura), check (diagnóstico que pode reparar o lock do outbox), indexar-texto, exportar, historico, provision, activate, launch, review-correct, deactivate,
        enroll, owner-register, extractor-select, extractor-schedule,
        auto-publish-enable, auto-publish-disable,
        writer-device, writer-bootstrap,
@@ -151,7 +151,9 @@ export async function main(args = []) {
       value(rest, '--profile'));
     const extractor = await readExtractor(resolution);
     const autoPublishConsent = await readAutoPublish(resolution);
-    const outboxError = await probeOutbox(resolution.stateDir);
+    // status só inspeciona (somente-leitura); check é o diagnóstico/reparo explícito e pode curar o marcador do lock
+    const outboxError = action === 'check' ? await probeOutbox(resolution.stateDir)
+      : (await inspectOutbox(resolution.stateDir)).error ?? null;
     process.stdout.write(JSON.stringify({ projectId: resolution.projectId,
       collection: resolution.destination.collection, trusted,
       owner: owner?.ownerId ?? autoPublishConsent?.ownerId ?? null,
