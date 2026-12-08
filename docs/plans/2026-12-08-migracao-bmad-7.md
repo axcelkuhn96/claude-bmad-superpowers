@@ -444,6 +444,16 @@ Pedido do usuário (2026-12-08): o `/executar` deve paralelizar várias tasks; h
 - [ ] **Step 3: SKILL.md:** trocar "**Sem worktree** — trabalhe na branch" por "sem worktree no modo sequencial; no paralelo, siga `referencia/paralelo.md`"; na invocação do SDD, quando houver ≥ 2 trilhas, invocar o SDD **por trilha** (passando o subconjunto de tasks e o worktree) em paralelo e integrar conforme `referencia/paralelo.md`; documentar `paralelo=` junto de `models=`. Manter < 20_000 bytes (enxugar redação se preciso, sem perder regra).
 - [ ] **Step 4:** `npm test` → PASS. **Step 5:** commit `feat(executor): execução paralela por trilhas em worktrees (paralelo=N)`.
 
+### Task 17: Domínio database sempre carrega a skill `dba`
+
+Pedido do usuário (2026-12-08): toda execução que mexe em banco roda a skill `dba` (https://github.com/u1pns/skill-dba, instalada em `~/.claude/skills/dba/`, `name: dba`).
+
+**Files:** Modify `base/personas/dominios/database.md` (remover "não há skill oficial"; nova seção no topo), `base/skills/executor-bmad-superpowers/referencia/dispatch.md` (linhas do domínio e ordem de leitura), `base/skills/executor-bmad-superpowers/referencia/roteamento.md` (linha `database`), `base/skills/revisor/SKILL.md` (revisão de diff que toca banco) · Modify `test/executor-bmad7.test.js` (asserts) · README (1 linha na seção de domínios/skills recomendadas).
+
+- [ ] **Step 1: testes de conteúdo (falham primeiro):** `database.md` cita `~/.claude/skills/dba/SKILL.md` e `references/` e não contém "não há skill oficial"; `dispatch.md` põe a skill `dba` na ordem de leitura quando o domínio é `database` (depois do rulebook `database.md`); `roteamento.md` linha database cita `dba`; `revisor/SKILL.md` manda a lente de revisão ler a skill `dba` quando o diff toca arquivos do domínio database; todos dizem "se não existir na instalação, siga sem ela e anote".
+- [ ] **Step 2:** implementar. Regra: subagent com domínio `database` lê `~/.claude/skills/dba/SKILL.md` **por caminho** (padrão CBS, nunca conteúdo colado) e o `references/adv-*.md` que o router da skill indicar; o rulebook `database.md` continua valendo (padrões do projeto vencem; regras inegociáveis dele + protocolo de segurança da skill — nunca DROP/TRUNCATE/DELETE sem WHERE sem confirmação). No contexto principal, trabalho de banco fora do executor → invocar a skill `dba`.
+- [ ] **Step 3:** `npm test` → PASS. **Step 4:** commit `feat(dominios): domínio database carrega a skill dba`.
+
 ---
 
 ## 7. Go / no-go
