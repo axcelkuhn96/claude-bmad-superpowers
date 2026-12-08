@@ -89,4 +89,8 @@ test('status: avisa < 7.0.2, duas chaves habilitadas e entradas de projeto antig
   const out2 = status();
   assert.match(out2, /7\.0\.0 < 7\.0\.2 \(mínimo\)/);
   assert.match(out2, new RegExp(`chave habilitada: ${MKT}`));
+  assert.match(out2, new RegExp(`/plugin install ${OFICIAL} e desabilite ${MKT}`));
+  assert.doesNotMatch(out2, new RegExp(`/plugin update ${MKT}`));
+  await montar({ [OFICIAL]: [entrada('7.0.0')] }, { [OFICIAL]: true });
+  assert.match(status(), new RegExp(`/plugin update ${OFICIAL}`));
 });

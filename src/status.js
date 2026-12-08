@@ -146,7 +146,7 @@ export async function status(_args = []) {
       || sp.find((e) => e.scope === 'user') || sp[0];
     console.log(`Plugin Superpowers: ✓ ${usuario.version} (${usuario.chave}, escopo ${usuario.scope})`);
     console.log(`  chave habilitada: ${habilitadas.length ? habilitadas.join(', ') : 'nenhuma em enabledPlugins'} (canônica: ${SUPERPOWERS_CANONICO})`);
-    if (compararVersao(usuario.version, SUPERPOWERS_PISO) < 0) console.log(`  ⚠  ${usuario.version} < ${SUPERPOWERS_PISO} (mínimo): atualize dentro do Claude Code com /plugin update ${usuario.chave}`);
+    if (compararVersao(usuario.version, SUPERPOWERS_PISO) < 0) console.log(`  ⚠  ${usuario.version} < ${SUPERPOWERS_PISO} (mínimo): ${usuario.chave === SUPERPOWERS_CANONICO ? `atualize dentro do Claude Code com /plugin update ${SUPERPOWERS_CANONICO}` : `instale a chave canônica com /plugin install ${SUPERPOWERS_CANONICO} e desabilite ${usuario.chave}`}`);
     if (habilitadas.length > 1) console.log(`  ⚠  mais de uma chave superpowers@* habilitada (${habilitadas.join(', ')}): skills duplicadas — desabilite uma`);
     for (const e of sp.filter((x) => x.scope !== 'user' && compararVersao(x.version, SUPERPOWERS_PISO) < 0)) {
       console.log(`  ⚠  entrada de projeto ${e.version} < ${SUPERPOWERS_PISO} (${e.chave}${e.projectPath ? ' em ' + e.projectPath : ''})`);
