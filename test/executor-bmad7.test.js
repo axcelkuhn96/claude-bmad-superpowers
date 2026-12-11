@@ -78,7 +78,7 @@ test('INSTALL.md cita Node 22 e uv; atualizar.md cita a chave canônica', () => 
 
 test('paralelo.md: trilhas, worktree, matriz, merge, review e limpeza', () => {
   const s = ler(`${EXEC}/referencia/paralelo.md`);
-  for (const t of ['trilha', 'worktree', 'matriz de arquivos', 'paralelo=', 'paralelo=4', 'Merge **sequencial**', 'Review por trilha', 'review final da branch integrada',
+  for (const t of ['trilha', 'worktree', 'matriz de arquivos', 'paralelo=', 'paralelo=3', 'Merge **sequencial**', 'Review por trilha', 'review final da branch integrada',
     'git worktree remove', 'git branch -d', 'git worktree prune', 'docker compose -p', 'down -v --remove-orphans', 'limpa (worktree, branch, docker)']) {
     assert.ok(s.toLowerCase().includes(t.toLowerCase()), `paralelo.md deve citar ${t}`);
   }

@@ -62,3 +62,26 @@ test('release 0.19.0', () => {
   assert.equal(ler('base/VERSAO').trim(), '0.19.0');
   assert.match(ler('CHANGELOG.md'), /## \[0\.19\.0\] - 2026-12-11/);
 });
+
+test('paralelo: padrão 3, configurável em models.yml, precedência flag > models.yml > 3', () => {
+  for (const f of ['base/commands/executar.md', 'base/commands/piloto.md', `${EXEC}/SKILL.md`, `${EXEC}/referencia/paralelo.md`, 'README.md']) {
+    const s = ler(f);
+    assert.ok(!/paralelo=4|padrão 4|limite padrão 4/.test(s), `${f}: sem padrão 4`);
+  }
+  for (const f of ['base/commands/executar.md', 'base/commands/piloto.md', `${EXEC}/referencia/paralelo.md`]) {
+    assert.ok(/padrão (`paralelo=3`|3)/.test(ler(f)), `${f}: padrão 3`);
+  }
+  const sk = ler(`${EXEC}/SKILL.md`);
+  assert.ok(sk.includes('padrão 3') && sk.includes('paralelo: N'));
+  assert.ok(Buffer.byteLength(sk) < 20_000);
+  assert.match(ler('base/config/models.yml'), /^#\s*paralelo:\s*3/m);
+  const p = ler(`${EXEC}/referencia/paralelo.md`);
+  assert.ok(p.includes('cbs-overrides/models.yml') && p.includes('paralelismo sugerido'));
+  assert.ok(ler(`${EXEC}/referencia/dispatch.md`).includes('paralelo: N'));
+});
+
+test('refinador: frentes com arquivos de registro, sub-frentes e paralelismo sugerido', () => {
+  const r = ler('base/skills/refinador-de-prompt/SKILL.md');
+  for (const t of ['registro:', 'paralelismo sugerido:', 'sub-frentes']) assert.ok(r.includes(t), `refinador deve citar ${t}`);
+  assert.ok(ler(`${EXEC}/referencia/paralelo.md`).includes('paralelismo sugerido'));
+});
