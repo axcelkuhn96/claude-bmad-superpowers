@@ -63,3 +63,8 @@ explorer:                     # mapear fluxos/arquivos/símbolos sem editar (rea
 search:                       # busca one-shot: contagem, caminhos, linhas (read-only)
   claude: cbs-search
   codex: search_spark
+
+decisor:                      # OPCIONAL — exame 3 do aceite (dado válido no contexto); roda em Opus
+  claude: opus                # se existir skill decisor-* do domínio, o agente a lê por caminho; sem o papel → cbs-architect
+  effort: high
+  codex: architect_sol

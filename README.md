@@ -107,6 +107,8 @@ Comandos de manutenção:
 
 > **Paralelo:** tasks independentes rodam em trilhas: um worktree e um implementer por trilha, review por trilha, merge sequencial e limpeza de worktree, branch e Docker na integração. `paralelo=N` limita (padrão 4); `paralelo=off` volta ao sequencial (`referencia/paralelo.md`).
 
+> **Aceite (Fase 6b):** antes da entrega, até 3 exames escolhidos pelo que a entrega faz — funciona no navegador, telas em 390/1440 px e dado exibido conferido com a norma (decisor em Opus). `aceite=off` desliga; `aceite=1,3` escolhe (`referencia/aceite.md`). O prompt refinado ganha `<frentes>`, ponto de partida das trilhas paralelas.
+
 > **BMAD roda sempre** em `/executar` e `/piloto`: o planejamento gera as stories com BMAD antes do plano do Superpowers, e cada implementer lê a persona dev. Não há flag pra desligar.
 
 > **Chat enxuto.** Todas as skills respondem com **1 linha por fase**; o conteúdo vai pra arquivo (`docs/prompts/`, `docs/analises/`, plano, `.superpowers/sdd/`). "Terminou?" se responde com a linha da fase atual.

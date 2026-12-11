@@ -12,7 +12,7 @@ Depois do gate do plano (Fase 4), se o plano tem ≥ 2 tasks independentes. Padr
 
 ## 2. Matriz de arquivos por task (o executor monta e grava no ledger)
 
-Para cada task: arquivos de **Files** + arquivos de teste + arquivos de registro compartilhados; mais dependências explícitas (X consome símbolo/arquivo produzido por Y). Duas tasks são da **mesma trilha** se compartilham arquivo de código ou uma depende da outra. Arquivos de registro (`package.json` scripts, índices, CHANGELOG) **não** forçam mesma trilha: viram conflito trivial resolvido no merge. Tasks de release/versão/validação final ficam **fora** das trilhas e rodam depois do merge.
+Ponto de partida: a seção `<frentes>` do prompt refinado (frentes sem arquivos em comum = trilhas candidatas; `depende de:` = mesma trilha). É hipótese inicial — o plano manda, e a matriz abaixo valida. Para cada task: arquivos de **Files** + arquivos de teste + arquivos de registro compartilhados; mais dependências explícitas (X consome símbolo/arquivo produzido por Y). Duas tasks são da **mesma trilha** se compartilham arquivo de código ou uma depende da outra. Arquivos de registro (`package.json` scripts, índices, CHANGELOG) **não** forçam mesma trilha: viram conflito trivial resolvido no merge. Tasks de release/versão/validação final ficam **fora** das trilhas e rodam depois do merge.
 
 ## 3. Trilhas
 

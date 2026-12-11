@@ -6,6 +6,7 @@ description: "Executa um prompt refinado (ou PRD/caminho de docs/prompts/) — B
 
 - `--auto` (ou `auto`) → modo autônomo: dispensa perguntas intermediárias; **único gate** = integração (menu antes de `git push` / merge / deploy). Vale também, sem flag, com `CLAUDE_AUTONOMOUS` definida ou sem `AskUserQuestion` na sessão.
 - `paralelo=N` | `paralelo=off` → trilhas paralelas em worktrees (padrão `paralelo=4`; `off` = SDD sequencial). Regras em `~/.claude/skills/executor-bmad-superpowers/referencia/paralelo.md`.
+- `aceite=off` | `aceite=1,3` → Fase 6b (aceite adaptativo: 1 funciona, 2 telas, 3 dado válido); sem flag, os exames são escolhidos pelo que a entrega faz; `off` desliga; `1,3` escolhe manualmente. Regras em `~/.claude/skills/executor-bmad-superpowers/referencia/aceite.md`.
 - `models=implementer_backend:opus,reviewer:fable` ou `modelo=opus` → override de `~/.claude/cbs-overrides/models.yml` (papéis: `orchestrator`, `architect`, `implementer_backend`, `implementer_frontend`, `refactor`, `reviewer`, `final_reviewer`, `tester`, `explorer`, `search`; valor = nome de agente em `~/.claude/agents` (ex.: `cbs-backend`) / `~/.codex/agents` ou modelo `sonnet|opus|fable|inherit`); repasse literal.
 
 **ORDEM OBRIGATÓRIA:**
