@@ -19,6 +19,9 @@
 # Quando `claude:` aponta pra um agente, modelo/effort/tools vêm do frontmatter do agente
 # (override do agente: copie ~/.claude/agents/cbs-*.md pra ~/.claude/cbs-overrides/agents/).
 
+# Trilhas paralelas do /executar (padrão 3; a flag paralelo=N|off vence). Descomente pra fixar:
+# paralelo: 3
+
 orchestrator:                 # contexto principal (quem despacha e revisa o que volta)
   claude: fable
   effort: max

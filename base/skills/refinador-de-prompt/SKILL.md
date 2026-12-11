@@ -98,8 +98,9 @@ Agente sênior no Claude Code operando com BMAD 7 + Superpowers ≥ 7.0.2 via ex
 </dominios_previstos>
 
 <frentes>
-- F1 <nome>: arquivos/áreas prováveis …; depende de: —
+- F1 <nome>: arquivos/áreas prováveis …; registro: package.json scripts, índice de rotas (só conflito trivial); depende de: —
 - F2 <nome>: …; depende de: F1
+paralelismo sugerido: N
 </frentes>
 
 <business_rules>
@@ -122,7 +123,7 @@ Agente sênior no Claude Code operando com BMAD 7 + Superpowers ≥ 7.0.2 via ex
 </constraints>
 ```
 
-`<frentes>` vem da exploração (explorer): frentes que não compartilham arquivos são independentes; `depende de:` explícito quando uma consome o que a outra produz; pedido de uma frente só → uma linha. O executor usa como ponto de partida das trilhas paralelas.
+`<frentes>` vem da exploração (explorer): frentes que não compartilham arquivos são independentes; `depende de:` explícito quando uma consome o que a outra produz; pedido de uma frente só → uma linha. Arquivos de registro compartilhados (package.json scripts, índice de rotas, CHANGELOG, barrel exports) vão em `registro:` e NÃO forçam frentes na mesma trilha (conflito trivial no merge). Frente grande cuja exploração mostra arquivos disjuntos é dividida em sub-frentes independentes (F1a, F1b). `paralelismo sugerido: N` = nº de frentes independentes simultâneas, limitado pelo `paralelo` configurado (padrão 3). O executor usa como ponto de partida das trilhas paralelas.
 
 Workflow, gates, modelo, security e formato de saída **não** entram no prompt — o executor governa isso.
 

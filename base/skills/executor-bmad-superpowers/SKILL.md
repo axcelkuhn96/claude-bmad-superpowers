@@ -49,7 +49,7 @@ Resolução por papel: (1) override do argumento; (2) `models.yml`; (3) default.
 
 Detecte antes do primeiro dispatch. **Claude Code**: existe a ferramenta `Agent` com `subagent_type`/`model` → use a coluna `claude:`. **Codex**: o dispatch é por nome de agente (`~/.codex/agents/*.toml`) ou existe `CODEX_HOME`/`CODEX_CLI_PATH` no ambiente → use **somente** a coluna `codex:` (nome do agente), **nunca** nome de modelo nem effort; agente ausente → despache sem nome e deixe o `default_subagent_model` do `config.toml` decidir. Nos dois runtimes e em qualquer SO, personas e scripts ficam em `~/.claude/personas/` e `~/.claude/scripts/` (o instalador resolve o home). Todo dispatch é **nomeado** (`name: <papel>-<escopo>`, ex.: `explore-auth`, `build-t3`, `fix-final`) — regra em `referencia/dispatch.md` §2.
 
-Paralelismo: `paralelo=N` (padrão 4 trilhas simultâneas) ou `paralelo=off` — regra, matriz de conflito, merge e limpeza em `referencia/paralelo.md`.
+Paralelismo: `paralelo=N` (padrão 3 trilhas simultâneas) ou `paralelo=off`; persistente: chave `paralelo: N` (ou `off`) no `models.yml` — flag > `models.yml` > padrão 3 — regra, matriz de conflito, merge e limpeza em `referencia/paralelo.md`.
 
 Override por argumento (vence o arquivo): `models=implementer_backend:sonnet,reviewer:opus` (parcial; valor = agente ou modelo) ou `modelo=opus` (todos os papéis, modelo direto). Nomes antigos aceitos como sinônimos: `implementer` → `implementer_backend` + `implementer_frontend`; `final_review` → `final_reviewer`; `e2e` → `tester`; `investigar` → `explorer`.
 
