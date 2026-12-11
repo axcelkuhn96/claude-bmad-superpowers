@@ -19,6 +19,9 @@
 # Quando `claude:` aponta pra um agente, modelo/effort/tools vêm do frontmatter do agente
 # (override do agente: copie ~/.claude/agents/cbs-*.md pra ~/.claude/cbs-overrides/agents/).
 
+# Trilhas paralelas do /executar (padrão 3; a flag paralelo=N|off vence). Descomente pra fixar:
+# paralelo: 3        # ou: off
+
 orchestrator:                 # contexto principal (quem despacha e revisa o que volta)
   claude: fable
   effort: max
@@ -63,3 +66,8 @@ explorer:                     # mapear fluxos/arquivos/símbolos sem editar (rea
 search:                       # busca one-shot: contagem, caminhos, linhas (read-only)
   claude: cbs-search
   codex: search_spark
+
+decisor:                      # OPCIONAL — exame 3 do aceite (dado válido no contexto); roda em Opus
+  claude: opus                # se existir skill decisor-* do domínio, o agente a lê por caminho; sem o papel → cbs-architect
+  effort: high
+  codex: architect_sol

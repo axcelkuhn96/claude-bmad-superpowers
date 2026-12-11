@@ -36,7 +36,9 @@ Preencha `<nome>` da branch e apague linhas que não se aplicam ao projeto (ex.:
 
 `subagent_type` é `general-purpose` **ou** o nome do agente do `models.yml` quando ele existe em `~/.claude/agents/` (Codex: `~/.codex/agents/`); `model:` só quando o papel resolve pra modelo cru.
 
-**Nome (todo dispatch).** Todo dispatch nomeia o subagente (`name`), curto, kebab-case, único na sessão, no padrão `<papel>-<escopo>` (ex.: `impl-t3`, `rev-t3`, `fix-t3-r2`, `explore-auth`, `rev-final`); o nome é o endereço para `@nome`/`SendMessage`. Nome já usado na sessão → sufixo `-2`, `-3` (`rev-t3-2`). `name` é o nome da **instância**: independe de `subagent_type` e do agente do `models.yml` (`subagent_type: cbs-reviewer` + `name: rev-t3`). Codex: use o nome do agente em `~/.codex/agents` quando existir; o nome da instância segue o mesmo padrão quando o runtime aceitar — o "despacha sem nome" do Codex acima quer dizer **sem agente**, não sem `name`. Por quê: o usuário fala com os agentes pelo `@nome` — subagente sem nome não tem endereço. Nomes dos papéis da tabela abaixo: implementer `impl-t<N>` (fix round `fix-t<N>-r<R>`), task reviewer `rev-t<N>`, re-reviewer `rerev-t<N>-r<R>`, reviewer final `rev-final`, fix wave `fix-final`, build fixer `build-t<N>`, tester `e2e-t<N>`, explorer / search `explore-<tema>` / `search-<tema>`.
+**Nome (todo dispatch).** Todo dispatch nomeia o subagente (`name`), curto, kebab-case, único na sessão, no padrão `<papel>-<escopo>` (ex.: `impl-t3`, `rev-t3`, `fix-t3-r2`, `explore-auth`, `rev-final`); o nome é o endereço para `@nome`/`SendMessage`. Nome já usado na sessão → sufixo `-2`, `-3` (`rev-t3-2`). `name` é o nome da **instância**: independe de `subagent_type` e do agente do `models.yml` (`subagent_type: cbs-reviewer` + `name: rev-t3`). Codex: use o nome do agente em `~/.codex/agents` quando existir; o nome da instância segue o mesmo padrão quando o runtime aceitar — o "despacha sem nome" do Codex acima quer dizer **sem agente**, não sem `name`. Por quê: o usuário fala com os agentes pelo `@nome` — subagente sem nome não tem endereço. Nomes dos papéis da tabela abaixo: implementer `impl-t<N>` (fix round `fix-t<N>-r<R>`), task reviewer `rev-t<N>`, re-reviewer `rerev-t<N>-r<R>`, reviewer final `rev-final`, fix wave `fix-final`, build fixer `build-t<N>`, tester `e2e-t<N>`, aceite (Fase 6b, `referencia/aceite.md`) `aceite-e1` (funciona), `aceite-e2` (telas), `aceite-e3` (dado, papel `decisor`), explorer / search `explore-<tema>` / `search-<tema>`.
+
+Chave opcional `paralelo: N` (ou `off`) no `models.yml`: trilhas simultâneas; a flag `paralelo=` vence; padrão 3.
 
 Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/agents/`, com o modelo/effort do frontmatter dele — usado como fallback se o agente faltar — e agente `codex`). **No Codex use só a coluna `codex`** — nunca modelo nem effort; agente ausente → dispatch sem nome (`default_subagent_model` do `config.toml`):
 
@@ -51,6 +53,7 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 | `reviewer` | cbs-reviewer | opus/xhigh | reviewer_sol |
 | `final_reviewer` | cbs-final-reviewer | opus/xhigh | final_reviewer_sol |
 | `tester` | cbs-tester | sonnet/medium | tester_luna |
+| `decisor` (opcional) | opus (skill `decisor-*`; fallback cbs-architect com `model: opus` explícito no dispatch) | opus/high | architect_sol |
 | `explorer` | cbs-explorer | sonnet/medium | explorer_luna |
 | `search` | cbs-search | sonnet/low | search_spark |
 
@@ -63,6 +66,7 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 | fix wave do review final | `refactor` | lista completa de findings, review-package, report path |
 | build fixer (task BLOCKED por build/compile/typecheck, ou hook de Stop que continua falhando depois de 1 fix round) | `build_fixer` | saída real do comando que falha; caminho do brief e do report; persona da linguagem **por caminho** (seção "Build quebrado"); "menor mudança, sem refatorar" |
 | tester (Fase 6 / revisor, tasks `ui` / `operacional`) | `tester` | roteiro de validação; Playwright no venv do projeto/usuário; salvar screenshots em `.superpowers/sdd/<plano>/task-N-visual/`; devolver só o caminho e o veredito |
+| aceite (Fase 6b) | `tester` (e1), `reviewer` com lente UI (e2), `decisor` em Opus (e3; passe `model: opus` se o agente resolvido não for Opus) | caminhos do plano, stories, diff, report (`.superpowers/sdd/<plano>/aceite-exame<N>-….md`) e de `referencia/aceite.md`; skills `impeccable`, `anti-ui-slop` e `decisor-*` **por caminho**; como subir o app (`-p <slug>-aceite`); devolver só veredito e caminho do report |
 | explorer / search (intake) | `explorer` / `search` | pergunta fechada; devolver síntese com `arquivo:linha`, nunca dump |
 
 Proibido em qualquer prompt: conteúdo de `ponytail.md`, `dominios/*.md`, `review/*.md` ou `persona-dev.md`; histórico de tasks anteriores ("estado após as Tasks 1–3"); o plano inteiro.

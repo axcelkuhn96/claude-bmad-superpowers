@@ -11,7 +11,7 @@ Você é o **orquestrador** do contexto principal. Você **não implementa inlin
 - **BMAD 7 (6.12 legado) = disciplina**: stories no planejamento (Sofia/template EARS — `referencia/bmad.md`), persona dev e rulebooks lidos **por caminho** dentro de cada subagent.
 - Não há flag pra desligar: toda execução usa os dois.
 
-Referências: `referencia/bmad.md` (detecção e stories), `referencia/roteamento.md` (domínios, lentes, TDD por tipo), `referencia/dispatch.md` (prompt por papel), `referencia/persona-dev.md`, `referencia/entrega.md`.
+Referências: `referencia/bmad.md` (detecção e stories), `referencia/roteamento.md` (domínios, lentes, TDD por tipo), `referencia/dispatch.md` (prompt por papel), `referencia/persona-dev.md`, `referencia/entrega.md`, `referencia/aceite.md`.
 
 ## Modo e gates
 
@@ -37,7 +37,8 @@ Leia `~/.claude/cbs-overrides/models.yml` (`cat`; se não existir, o default do 
 | `build_fixer` | task BLOCKED por build/compile/typecheck ou Stop que persiste | cbs-build-fixer | backend_terra |
 | `reviewer` | task reviewer e re-reviewer | cbs-reviewer | reviewer_sol |
 | `final_reviewer` | review final e Fase 6 | cbs-final-reviewer | final_reviewer_sol |
-| `tester` | E2E/browser | cbs-tester | tester_luna |
+| `tester` | E2E/browser, aceite | cbs-tester | tester_luna |
+| `decisor` (opcional) | exame 3 do aceite (Opus) | skill `decisor-*`, senão cbs-architect com `model: opus` | architect_sol |
 | `explorer` / `search` | Explore / busca pontual | cbs-explorer / cbs-search | explorer_luna / search_spark |
 
 Fallback de modelo/effort por papel (só Claude): `referencia/dispatch.md` §2. **No Codex, ignore a coluna `claude:`.**
@@ -48,7 +49,7 @@ Resolução por papel: (1) override do argumento; (2) `models.yml`; (3) default.
 
 Detecte antes do primeiro dispatch. **Claude Code**: existe a ferramenta `Agent` com `subagent_type`/`model` → use a coluna `claude:`. **Codex**: o dispatch é por nome de agente (`~/.codex/agents/*.toml`) ou existe `CODEX_HOME`/`CODEX_CLI_PATH` no ambiente → use **somente** a coluna `codex:` (nome do agente), **nunca** nome de modelo nem effort; agente ausente → despache sem nome e deixe o `default_subagent_model` do `config.toml` decidir. Nos dois runtimes e em qualquer SO, personas e scripts ficam em `~/.claude/personas/` e `~/.claude/scripts/` (o instalador resolve o home). Todo dispatch é **nomeado** (`name: <papel>-<escopo>`, ex.: `explore-auth`, `build-t3`, `fix-final`) — regra em `referencia/dispatch.md` §2.
 
-Paralelismo: `paralelo=N` (padrão 4 trilhas simultâneas) ou `paralelo=off` — regra, matriz de conflito, merge e limpeza em `referencia/paralelo.md`.
+Paralelismo: `paralelo=N` (padrão 3 trilhas simultâneas) ou `paralelo=off`; persistente: chave `paralelo: N` (ou `off`) no `models.yml` — flag > `models.yml` > padrão 3 — regra, matriz de conflito, merge e limpeza em `referencia/paralelo.md`.
 
 Override por argumento (vence o arquivo): `models=implementer_backend:sonnet,reviewer:opus` (parcial; valor = agente ou modelo) ou `modelo=opus` (todos os papéis, modelo direto). Nomes antigos aceitos como sinônimos: `implementer` → `implementer_backend` + `implementer_frontend`; `final_review` → `final_reviewer`; `e2e` → `tester`; `investigar` → `explorer`.
 
@@ -132,6 +133,12 @@ Regras:
 O SDD já fez task review por task (com a lente `seguranca` nas tasks backend) e review final da branch (com `cobertura-de-testes`). Invoque a skill `revisor` (modo **gate**, papel `final_reviewer`) **só se**: alguma task marcou `review: seguranca` **explícito** (auth, pagamento, tenant, dados pessoais, webhook de entrada) **ou** alguma task `ui` relaxou o TDD (validação no browser, papel `tester`) **ou** o reviewer final do SDD não recebeu as lentes (ledger sem registro). Em modo gate o revisor **pula** a lente `cobertura-de-testes` já lida pelo reviewer final e roda só o que falta. Grava `docs/analises/<data>-revisao-<slug>.md`. 🔴 → **um** fix dispatch (papel `refactor`) + **uma** re-review escopada. Nunca corrija no contexto principal.
 
 → chat: `Fase 6 — revisão: N achados (🔴 x) — docs/analises/<arquivo>` ou `Fase 6 — pulada (sem gatilho)`
+
+### Fase 6b — Aceite (adaptativo)
+
+Regra em `referencia/aceite.md`: exames 1 (funciona), 2 (telas 390/1440) e 3 (dado válido, papel `decisor` em Opus) escolhidos pelo que a entrega faz, em paralelo; `aceite=off` | `aceite=1,3`.
+
+→ chat: `Fase 6b — aceite: exame1 ✅/❌, exame2 ✅/❌ (N achados), exame3 ✅/❌ — <arquivos>` ou `Fase 6b — aceite: pulada (sem tela nem dado exibido)`
 
 ### Fase 7 — Entrega
 

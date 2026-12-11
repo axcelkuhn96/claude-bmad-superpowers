@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.19.0] - 2026-12-11
+
+### Executor
+- **Fase 6b — Aceite adaptativo:** antes da entrega, até 3 exames escolhidos pelo que a entrega faz — (1) funciona no navegador por perfil de usuário, (2) telas em 390 e 1440 px com `impeccable` e `anti-ui-slop`, (3) dado exibido conferido com a norma e conta refeita, por um `decisor` em Opus. Reprovação: 1 fix + re-exame (máx. 2 rodadas), depois pendência explícita. Flags `aceite=off` e `aceite=1,3`; papel opcional `decisor` no `models.yml`.
+
+### Refinador
+- **`<frentes>`:** o prompt refinado lista as frentes com arquivos prováveis e dependências; marca os arquivos de registro (`registro:`) que só geram conflito trivial, divide frente grande em sub-frentes independentes e sugere `paralelismo sugerido: N`; o executor usa como ponto de partida das trilhas paralelas.
+
+### Paralelo
+- **Padrão 3 trilhas** (antes 4), configurável: flag `paralelo=N|off` > chave `paralelo: N|off` em `~/.claude/cbs-overrides/models.yml` > 3.
+
 ## [0.18.1] - 2026-12-08
 
 ### Segurança
