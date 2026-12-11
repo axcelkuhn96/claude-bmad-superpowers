@@ -136,9 +136,9 @@ O SDD já fez task review por task (com a lente `seguranca` nas tasks backend) e
 
 ### Fase 6b — Aceite (adaptativo)
 
-Regra em `referencia/aceite.md`: exames 1 (funciona), 2 (telas 390/1440) e 3 (dado válido, papel `decisor` em Opus) escolhidos pelo que a entrega faz, em paralelo; `aceite=off` | `aceite=1,3`.
+Regra em `referencia/aceite.md`: exames 1 (funciona), 2 (telas 390/1440, critique com lista de trocas) e 3 (dado válido, papel `decisor` em Opus) escolhidos pelo que a entrega faz, em paralelo; `aceite=off` | `aceite=1,3`.
 
-→ chat: `Fase 6b — aceite: exame1 ✅/❌, exame2 ✅/❌ (N achados), exame3 ✅/❌ — <arquivos>` ou `Fase 6b — aceite: pulada (sem tela nem dado exibido)`
+→ chat: `Fase 6b — aceite: exame1 ✅/❌, exame2 ✅/❌ (N achados; trocas aplicadas/recusadas), exame3 ✅/❌ — <arquivos>` ou `Fase 6b — aceite: pulada (sem tela nem dado exibido)`
 
 ### Fase 7 — Entrega
 

@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.19.1] - 2026-12-11
+
+### Executor
+- **Aceite reformulado (3 exames genéricos):** (1) funciona por tela como titular, depois sub-usuário sem/com permissão e isolamento entre titulares, listando cada registro criado; (2) telas em modo `impeccable critique` (A + B isolados, banner DEGRADED sem detector) em 390/1440 px, com lista literal de trocas por severidade — reprova com P0/P1; (2-fix) `aceite-e2-fix` aplica a lista e só recusa item com motivo explícito; (3) dado no contexto (decisor Opus) lê os reports anteriores e manda tirar texto, nunca preencher campo. Ordem: 1 ∥ 2 → fix → 3.
+
 ## [0.19.0] - 2026-12-11
 
 ### Executor
