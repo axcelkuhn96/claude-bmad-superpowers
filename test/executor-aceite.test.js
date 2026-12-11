@@ -85,3 +85,16 @@ test('refinador: frentes com arquivos de registro, sub-frentes e paralelismo sug
   for (const t of ['registro:', 'paralelismo sugerido:', 'sub-frentes']) assert.ok(r.includes(t), `refinador deve citar ${t}`);
   assert.ok(ler(`${EXEC}/referencia/paralelo.md`).includes('paralelismo sugerido'));
 });
+
+test('fix round 1: Opus explícito, ciclo do app, PENDENTE e caminhos completos', () => {
+  const a = ler(`${EXEC}/referencia/aceite.md`);
+  for (const t of ['model: opus', 'uma vez', 'aceite: ambiente limpo', 'PENDENTE', 'sem app rodando',
+    '.superpowers/sdd/<plano>/aceite-exame1-funciona.md', '.superpowers/sdd/<plano>/aceite-exame3-dado.md',
+    'branch integrada', 'seeders']) assert.ok(a.includes(t), `aceite.md deve citar ${t}`);
+  assert.ok(ler(`${EXEC}/referencia/dispatch.md`).includes('model: opus'));
+  assert.ok(ler(`${EXEC}/SKILL.md`).includes('model: opus'));
+  assert.ok(Buffer.byteLength(ler(`${EXEC}/SKILL.md`)) < 20_000);
+  const e = ler(`${EXEC}/referencia/entrega.md`);
+  assert.ok(e.includes('.superpowers/sdd/<plano>/aceite-exame2-telas.md') && e.includes('PENDENTE'));
+  assert.ok(!/`<plano>\/aceite-exame/.test(a + e));
+});
