@@ -1,4 +1,4 @@
-// Testes de conteúdo (texto): fase de aceite adaptativo (0.19.0) e <frentes> no refinador.
+// Testes de conteúdo (texto): fase de aceite adaptativo (0.19.1) e <frentes> no refinador.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,6 +19,16 @@ test('aceite.md: 3 exames, viewports, skills, Playwright, decisor em Opus, flags
   }
 });
 
+test('aceite.md: modelo de 3 exames (titular/sub-usuário/isolamento, critique, trocas literais, fix, ordem)', () => {
+  const s = ler(`${EXEC}/referencia/aceite.md`);
+  for (const t of ['impeccable/reference/critique.md', 'DEGRADED', 'sub-usuário SEM permissão', 'isolamento', 'cada registro criado',
+    'lista literal de trocas', 'alternativa mínima', 'Questions skipped: gate automático', 'aceite-e2-fix', 'aceite-exame2-fix.md',
+    'recusa um item com motivo explícito', 'não pode mandar preencher campo', 'nada vai ao dono', '25 min']) {
+    assert.ok(s.includes(t), `aceite.md deve citar ${t}`);
+  }
+  assert.ok(!s.includes('AskUserQuestion'), 'sem design de perguntas ao usuário');
+});
+
 test('executor SKILL.md: gancho da Fase 6b e < 20000 bytes', () => {
   const s = ler(`${EXEC}/SKILL.md`);
   assert.ok(s.includes('referencia/aceite.md'));
@@ -29,7 +39,7 @@ test('executor SKILL.md: gancho da Fase 6b e < 20000 bytes', () => {
 
 test('dispatch.md: papel decisor e nomes aceite-e1..e3', () => {
   const s = ler(`${EXEC}/referencia/dispatch.md`);
-  for (const t of ['decisor', 'aceite-e1', 'aceite-e2', 'aceite-e3']) assert.ok(s.includes(t), `dispatch.md deve citar ${t}`);
+  for (const t of ['decisor', 'aceite-e1', 'aceite-e2', 'aceite-e2-fix', 'aceite-e3']) assert.ok(s.includes(t), `dispatch.md deve citar ${t}`);
 });
 
 test('entrega.md: veredito por exame e caminho', () => {
@@ -57,9 +67,9 @@ test('refinador: template tem <frentes>; paralelo.md usa <frentes>', () => {
   assert.ok(ler(`${EXEC}/referencia/paralelo.md`).includes('<frentes>'));
 });
 
-test('release 0.19.0', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '0.19.0');
-  assert.equal(ler('base/VERSAO').trim(), '0.19.0');
+test('release 0.19.1', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '0.19.1');
+  assert.equal(ler('base/VERSAO').trim(), '0.19.1');
   assert.match(ler('CHANGELOG.md'), /## \[0\.19\.0\] - 2026-12-11/);
 });
 
