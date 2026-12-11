@@ -38,7 +38,7 @@ Leia `~/.claude/cbs-overrides/models.yml` (`cat`; se não existir, o default do 
 | `reviewer` | task reviewer e re-reviewer | cbs-reviewer | reviewer_sol |
 | `final_reviewer` | review final e Fase 6 | cbs-final-reviewer | final_reviewer_sol |
 | `tester` | E2E/browser, aceite | cbs-tester | tester_luna |
-| `decisor` (opcional) | exame 3 do aceite (Opus) | skill `decisor-*`, senão cbs-architect | architect_sol |
+| `decisor` (opcional) | exame 3 do aceite (Opus) | skill `decisor-*`, senão cbs-architect com `model: opus` | architect_sol |
 | `explorer` / `search` | Explore / busca pontual | cbs-explorer / cbs-search | explorer_luna / search_spark |
 
 Fallback de modelo/effort por papel (só Claude): `referencia/dispatch.md` §2. **No Codex, ignore a coluna `claude:`.**

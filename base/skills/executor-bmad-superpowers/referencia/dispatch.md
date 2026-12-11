@@ -53,7 +53,7 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 | `reviewer` | cbs-reviewer | opus/xhigh | reviewer_sol |
 | `final_reviewer` | cbs-final-reviewer | opus/xhigh | final_reviewer_sol |
 | `tester` | cbs-tester | sonnet/medium | tester_luna |
-| `decisor` (opcional) | opus (skill `decisor-*`; fallback cbs-architect) | opus/high | architect_sol |
+| `decisor` (opcional) | opus (skill `decisor-*`; fallback cbs-architect com `model: opus` explícito no dispatch) | opus/high | architect_sol |
 | `explorer` | cbs-explorer | sonnet/medium | explorer_luna |
 | `search` | cbs-search | sonnet/low | search_spark |
 
@@ -66,7 +66,7 @@ Defaults do `models.yml` (agente `claude` instalado pelo pacote em `~/.claude/ag
 | fix wave do review final | `refactor` | lista completa de findings, review-package, report path |
 | build fixer (task BLOCKED por build/compile/typecheck, ou hook de Stop que continua falhando depois de 1 fix round) | `build_fixer` | saída real do comando que falha; caminho do brief e do report; persona da linguagem **por caminho** (seção "Build quebrado"); "menor mudança, sem refatorar" |
 | tester (Fase 6 / revisor, tasks `ui` / `operacional`) | `tester` | roteiro de validação; Playwright no venv do projeto/usuário; salvar screenshots em `.superpowers/sdd/<plano>/task-N-visual/`; devolver só o caminho e o veredito |
-| aceite (Fase 6b) | `tester` (e1), `reviewer` com lente UI (e2), `decisor` em Opus (e3) | caminhos do plano, stories, diff, report e de `referencia/aceite.md`; skills `impeccable`, `anti-ui-slop` e `decisor-*` **por caminho**; como subir o app (`-p <slug>-aceite`); devolver só veredito e caminho do report |
+| aceite (Fase 6b) | `tester` (e1), `reviewer` com lente UI (e2), `decisor` em Opus (e3; passe `model: opus` se o agente resolvido não for Opus) | caminhos do plano, stories, diff, report (`.superpowers/sdd/<plano>/aceite-exame<N>-….md`) e de `referencia/aceite.md`; skills `impeccable`, `anti-ui-slop` e `decisor-*` **por caminho**; como subir o app (`-p <slug>-aceite`); devolver só veredito e caminho do report |
 | explorer / search (intake) | `explorer` / `search` | pergunta fechada; devolver síntese com `arquivo:linha`, nunca dump |
 
 Proibido em qualquer prompt: conteúdo de `ponytail.md`, `dominios/*.md`, `review/*.md` ou `persona-dev.md`; histórico de tasks anteriores ("estado após as Tasks 1–3"); o plano inteiro.

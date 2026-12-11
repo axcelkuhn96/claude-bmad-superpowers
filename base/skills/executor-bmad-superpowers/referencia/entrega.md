@@ -34,9 +34,9 @@ Plano: `docs/superpowers/plans/<arquivo>` · Stories: `<caminhos>` · BMAD: skil
 - aprovado | aprovado com gate parcial (ferramentas ausentes: ...) | n.a. (sem task backend) — saída resumida colada
 
 ## Aceite (Fase 6b)
-- Exame 1 (funciona): ✅ | ❌ | n.a. — `<plano>/aceite-exame1-funciona.md`
-- Exame 2 (telas 390/1440): ✅ | ❌ (N achados) | n.a. — `<plano>/aceite-exame2-telas.md`
-- Exame 3 (dado válido): ✅ | ❌ | n.a. — `<plano>/aceite-exame3-dado.md`
+- Exame 1 (funciona): ✅ | ❌ | PENDENTE (motivo) | n.a. — `.superpowers/sdd/<plano>/aceite-exame1-funciona.md`
+- Exame 2 (telas 390/1440): ✅ | ❌ (N achados) | n.a. — `.superpowers/sdd/<plano>/aceite-exame2-telas.md`
+- Exame 3 (dado válido): ✅ | ❌ | PENDENTE (motivo) | n.a. — `.superpowers/sdd/<plano>/aceite-exame3-dado.md`
 - Pendências (reprovado após 2 rodadas) e `aceite: limpo` (docker) · "pulada (sem tela nem dado exibido)" quando sem gatilho. Os reports de aceite moram no workspace apagado na Fase 7: copie a conclusão e as evidências para cá.
 
 ## Revisão final (Fase 6)

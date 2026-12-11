@@ -20,7 +20,7 @@
 # (override do agente: copie ~/.claude/agents/cbs-*.md pra ~/.claude/cbs-overrides/agents/).
 
 # Trilhas paralelas do /executar (padrão 3; a flag paralelo=N|off vence). Descomente pra fixar:
-# paralelo: 3
+# paralelo: 3        # ou: off
 
 orchestrator:                 # contexto principal (quem despacha e revisa o que volta)
   claude: fable
