@@ -10,6 +10,7 @@ Design system existente? (`tailwind.config.*`, tokens, `components/ui/`, lib UI,
 |---|---|---|
 | **Greenfield** — sem design system | skill `frontend-design` (plugin oficial) em modo cheio | Passo 2B + complemento de tokens em 3 camadas |
 | **Projeto existente** — há padrão | nenhuma skill: siga o padrão (Passo 2A); o reviewer aplica o **Checklist do reviewer de UI** | anti-IA-genérico + piso de craft |
+| **Dashboard / tela de dados** (KPI, gráficos, métricas, painel admin com números, relatório em tela) | leia `~/.claude/skills/dashboard-design/SKILL.md` **por caminho** e o `references/` que o router dela indicar (nunca via Skill tool) | **exceção que stacka com o Passo 2A**: o padrão do projeto continua valendo e o design system vence em tokens/classes; a skill orienta gráficos, KPIs, estados e QA |
 | **Referência visual** dada | Design Read do taste-skill (`design-taste-frontend`, se instalado; senão a linha do Passo 0 com dials) | Passo 2A ou 2B conforme o projeto |
 
 **Persuadir** liga os dials; **Operar** (app, CRUD, admin) segue o projeto, não "embeleza". Nunca invoque `ui-ux-pro-max`, `impeccable` ou `--persist` no subagent.

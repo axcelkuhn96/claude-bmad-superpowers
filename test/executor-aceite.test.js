@@ -67,10 +67,10 @@ test('refinador: template tem <frentes>; paralelo.md usa <frentes>', () => {
   assert.ok(ler(`${EXEC}/referencia/paralelo.md`).includes('<frentes>'));
 });
 
-test('release 0.19.1', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '0.19.1');
-  assert.equal(ler('base/VERSAO').trim(), '0.19.1');
-  assert.match(ler('CHANGELOG.md'), /## \[0\.19\.0\] - 2026-12-11/);
+test('release 0.19.2', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '0.19.2');
+  assert.equal(ler('base/VERSAO').trim(), '0.19.2');
+  assert.match(ler('CHANGELOG.md'), /## \[0\.19\.1\] - 2026-12-11/);
 });
 
 test('paralelo: padrão 3, configurável em models.yml, precedência flag > models.yml > 3', () => {

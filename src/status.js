@@ -16,6 +16,7 @@ const SKILLS_DOMINIO = [
   { nome: 'design-taste-frontend', tipo: 'skill', uso: 'frontend greenfield (taste-skill)' },
   { nome: 'redesign-existing-projects', tipo: 'skill', uso: 'frontend em projeto existente (taste-skill)' },
   { nome: 'dba', tipo: 'skill', uso: 'database' },
+  { nome: 'dashboard-design', tipo: 'skill', uso: 'dashboard / tela de dados (vendorizada, MIT)' },
 ];
 
 async function listarComMarcador(dir) {

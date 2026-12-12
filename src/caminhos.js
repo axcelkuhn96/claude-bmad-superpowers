@@ -26,6 +26,18 @@ export const DIR_BACKUPS_BMAD = path.join(DIR_OVERRIDES, 'backups', 'bmad-v6');
 
 export const MARCADOR = 'claude-bmad-superpowers:base';
 
+// skills de terceiros embarcadas sem alteração (MIT): destino sem marcador só é sobrescrito se for idêntico ao do pacote
+export const SKILLS_VENDORIZADAS = ['dashboard-design'];
+
+export async function preservarVendorizadoDivergente(origem, destino, dirSkills = DIR_SKILLS) {
+  const rel = path.relative(dirSkills, destino).split(path.sep);
+  if (!SKILLS_VENDORIZADAS.includes(rel[0])) return false;
+  let atual;
+  try { atual = await fs.readFile(destino, 'utf8'); } catch { return false; }
+  if (atual.includes(MARCADOR)) return false;
+  return atual.trimEnd() !== (await fs.readFile(origem, 'utf8')).trimEnd();
+}
+
 export async function lerVersaoPacote() {
   try {
     const v = await fs.readFile(ARQ_VERSAO, 'utf8');

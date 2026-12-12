@@ -19,7 +19,7 @@ Regras:
 - Repo Laravel + Vite/React: `laravel` é a linguagem e `frontend` a área; `node` só entra com servidor Node próprio (worker, BFF).
 - `package.json` só com React/Vue, ou com `react-native`/`expo` (React Native), e sem servidor Node → `frontend`, não `node`.
 - Sem sinal → só persona dev + ponytail (comportamento herdado).
-- `frontend`: se o roteador `frontend.md` definir modo de superfície (operar | persuadir | ler | experienciar), anote `frontend/<modo>`; registre no contexto se existem `DESIGN.md`, `PRODUCT.md` ou `design-system/*/MASTER.md` — são entrada, nunca regenerados.
+- `frontend`: se o roteador `frontend.md` definir modo de superfície (operar | persuadir | ler | experienciar), anote `frontend/<modo>`; tela de dashboard/dados → `frontend/dashboard` → `dashboard-design` (lida por caminho, ver `frontend.md`); registre no contexto se existem `DESIGN.md`, `PRODUCT.md` ou `design-system/*/MASTER.md` — são entrada, nunca regenerados.
 
 ## 2. Lentes de review (`personas/review/`) — só reviewers
 

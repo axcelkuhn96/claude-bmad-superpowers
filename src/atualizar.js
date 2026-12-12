@@ -5,7 +5,7 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import {
   RAIZ_BASE, DIR_SKILLS, DIR_COMMANDS, DIR_PERSONAS, DIR_SCRIPTS, DIR_AGENTS, DIR_HOOKS, ARQ_VERSAO_INSTALADA,
-  ARQ_SETTINGS, MARCADOR, lerVersaoPacote, lerVersaoInstalada, existe, garantirDir,
+  ARQ_SETTINGS, MARCADOR, lerVersaoPacote, lerVersaoInstalada, existe, garantirDir, SKILLS_VENDORIZADAS, preservarVendorizadoDivergente,
 } from './caminhos.js';
 import { tentarAtualizarSuperpowers } from './superpowers.js';
 import { listarProjetosBmad, atualizarBmadEmProjeto, limparProjetosInvalidos, detectarBmad } from './bmad.js';
@@ -30,7 +30,9 @@ function limparMarcadorAntigo(conteudo) {
 async function copiarSeBase(origem, destino, versao) {
   if (await existe(destino)) {
     if (!(await arquivoTemMarcador(destino))) {
-      return { acao: 'preservado', destino };
+      const rel = path.relative(DIR_SKILLS, destino).split(path.sep);
+      const vendorizadoIdentico = SKILLS_VENDORIZADAS.includes(rel[0]) && !(await preservarVendorizadoDivergente(origem, destino));
+      if (!vendorizadoIdentico) return { acao: 'preservado', destino };
     }
   }
   const conteudo = await fs.readFile(origem, 'utf8');
@@ -38,7 +40,7 @@ async function copiarSeBase(origem, destino, versao) {
   let rodape = '';
   if (destino.endsWith('.md')) rodape = `\n\n<!-- ${MARCADOR} v${versao} — edite em ~/.claude/cbs-overrides/ pra não perder no /atualizar -->\n`;
   else if (/\.m?js$/.test(destino)) rodape = `\n\n// ${MARCADOR} v${versao} — edite em ~/.claude/cbs-overrides/scripts/ pra não perder no /atualizar\n`;
-  else if (destino.endsWith('.sh')) rodape = `\n\n# ${MARCADOR} v${versao} — arquivo do pacote; o /atualizar sobrescreve\n`;
+  else if (destino.endsWith('.sh') || path.basename(destino) === 'LICENSE') rodape = `\n\n# ${MARCADOR} v${versao} — arquivo do pacote; o /atualizar sobrescreve\n`;
   await garantirDir(path.dirname(destino));
   await fs.writeFile(destino, limpo + rodape, 'utf8');
   if (/\.m?js$/.test(destino)) await fs.chmod(destino, 0o755);
