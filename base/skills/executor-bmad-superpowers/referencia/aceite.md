@@ -17,6 +17,7 @@ Flags (vencem a seleção automática): `aceite=off` desliga a fase; `aceite=1,3
 ## Exame 2 — critique com lista literal de trocas
 
 - Método: `~/.claude/skills/impeccable/reference/critique.md` lido por caminho — Assessment A (revisão de design) e B em subagentes isolados; B = `impeccable detect` quando disponível, senão auditoria por script no navegador, e então a **primeira linha do report** é o banner DEGRADED do critique.md. Skill/reference ausente → segue sem e anota `skill <nome> ausente`.
+- Tela de dashboard / dados: a crítica aplica também o screenshot QA pass de `~/.claude/skills/dashboard-design/references/qa.md` (e `SKILL.md`), lidos por caminho; ausente → segue sem e anota `skill dashboard-design ausente`.
 - Checklist genérico (o específico vem do design system e do CLAUDE.md do projeto): casca/layout do app, tokens do design system, rótulos claros, recusa/erro junto do campo, toast, modal de exclusão com estado carregando, máscaras, textos vedados, sem rolagem lateral, foco visível, contraste, alvos de toque.
 - Saída: veredito passa/não passa, contagem P0–P3 e **lista literal de trocas por severidade (arquivo, antes, depois)**, com `alternativa mínima` opcional por item. Reprova se houver P0/P1.
 - Sem perguntas ao usuário: as perguntas de fechamento do critique são trocadas pela lista literal; linha no report `Questions skipped: gate automático — trocas literais no report`.

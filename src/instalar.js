@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   RAIZ_BASE, DIR_SKILLS, DIR_COMMANDS, DIR_PERSONAS, DIR_SCRIPTS, DIR_AGENTS, DIR_HOOKS, DIR_OVERRIDES,
   ARQ_VERSAO_INSTALADA, ARQ_SETTINGS, MARCADOR, RAIZ_CLAUDE,
-  garantirDir, lerVersaoPacote, existe,
+  garantirDir, lerVersaoPacote, existe, preservarVendorizadoDivergente,
 } from './caminhos.js';
 import { prevalidarHooks, aplicarHooks, gravarCaminhoNode } from './hooks-settings.js';
 import { ehPkgHooksDev } from './remover.js';
@@ -15,7 +15,7 @@ import { temBmadAqui } from './bmad.js';
 function rodapeParaArquivo(p, versao) {
   if (p.endsWith('.md')) return `\n\n<!-- ${MARCADOR} v${versao} — edite em ~/.claude/cbs-overrides/ pra não perder no /atualizar -->\n`;
   if (/\.m?js$/.test(p)) return `\n\n// ${MARCADOR} v${versao} — edite em ~/.claude/cbs-overrides/scripts/ pra não perder no /atualizar\n`;
-  if (p.endsWith('.sh')) return `\n\n# ${MARCADOR} v${versao} — arquivo do pacote; o /atualizar sobrescreve\n`;
+  if (p.endsWith('.sh') || path.basename(p) === 'LICENSE') return `\n\n# ${MARCADOR} v${versao} — arquivo do pacote; o /atualizar sobrescreve\n`;
   return '';
 }
 
@@ -101,6 +101,10 @@ async function copiarArvore(origemBase, destinoBase, versao) {
     if (ent.isDirectory()) {
       await copiarArvore(origem, destino, versao);
     } else if (ent.isFile()) {
+      if (await preservarVendorizadoDivergente(origem, destino)) {
+        console.log(`⚠  ${destino} difere do pacote e não tem marcador — preservado (apague-o para instalar a versão do pacote)`);
+        continue;
+      }
       await copiarComMarcador(origem, destino, versao);
     }
   }

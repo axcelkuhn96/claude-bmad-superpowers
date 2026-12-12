@@ -94,7 +94,7 @@ Agente sênior no Claude Code operando com BMAD 7 + Superpowers ≥ 7.0.2 via ex
 </tipo_de_tarefa>
 
 <dominios_previstos>
-[ex.: laravel+database; frontend — por parte]
+[ex.: laravel+database; frontend — por parte; dashboard/tela de dados: cite `dashboard-design` no contexto técnico]
 </dominios_previstos>
 
 <frentes>

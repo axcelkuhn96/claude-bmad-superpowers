@@ -620,6 +620,7 @@ MIT — veja [LICENSE](LICENSE).
 - [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) — BMad Code
 - [Superpowers](https://github.com/obra/superpowers) — Jesse Vincent (obra)
 - [Claude Code](https://claude.com/claude-code) — Anthropic
+- [dashboard-design](https://github.com/abdiraimov-otabek/dashboard-design-skill) — Otabek Abdiraimov (MIT): skill embarcada sem alteração em `base/skills/dashboard-design/` (licença em `LICENSE` da pasta); usada pelo executor em telas de dashboard / dados
 - [ECC](https://github.com/affaan-m/ECC) — Affaan Mustafa (MIT): hooks, regras de persona e casos de teste portados do commit `e482e57`
 - [Mem0](https://github.com/mem0ai/mem0) — Mem0 (Apache 2.0): SDK utilizado no armazenamento e na recuperação da memória persistente com Qdrant.
 - [Akita/ai-memory](https://github.com/akitaonrails/ai-memory) — inspiração para ideias de busca, contexto e memória inspecionável; sem código copiado.

@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.19.2] - 2026-12-12
+
+### Skills
+- **`dashboard-design` embarcada por padrão** (terceiro, MIT, `abdiraimov-otabek/dashboard-design-skill`): vendorizada sem alteração em `base/skills/dashboard-design/` com a `LICENSE`. Instala/atualiza/remove como as demais; destino pré-existente sem marcador só é sobrescrito se idêntico ao do pacote, senão é preservado com aviso. Listada no `cbs status`.
+
+### Executor
+- Tela de dashboard / dados roteia para `dashboard-design` (por caminho, empilha com o Passo 2A; o design system vence em tokens/classes); o Exame 2 do aceite aplica também o screenshot QA pass; o refinador cita a skill no contexto técnico.
+
 ## [0.19.1] - 2026-12-11
 
 ### Executor
